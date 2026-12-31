@@ -44,7 +44,7 @@ export function makeSignTexture(text, bg = '#d97706', fg = '#fffbeb', border = '
   ctx.textBaseline = 'middle';
   ctx.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
