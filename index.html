@@ -521,6 +521,55 @@
       text-overflow: ellipsis;
     }
 
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(118, 199, 58, 0.96), rgba(77, 148, 35, 0.96));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .loading-card {
+      width: 100%;
+      max-width: 300px;
+      padding: 24px 20px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 3px solid #fde047;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .loading-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      border: 5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #fde047;
+      border-radius: 50%;
+      animation: spin3d 0.8s linear infinite;
+    }
+
+    @keyframes spin3d { to { transform: rotate(360deg); } }
+
+    .loading-title { font-size: 19px; font-weight: 900; color: #fde047; margin-bottom: 8px; }
+    .loading-status { font-size: 13px; color: #e2e8f0; line-height: 1.5; word-break: break-word; }
+    .loading-retry {
+      margin-top: 14px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: none;
+      background: #f59e0b;
+      color: #1c0a04;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .hidden { display: none !important; }
 
     /* 桌面侧边玩法卡 */
@@ -611,6 +660,16 @@
         <div id="joy-knob" class="joy-knob"></div>
       </div>
 
+      <!-- 加载进度与容错遮罩 -->
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-card">
+          <div id="loading-spinner" class="loading-spinner"></div>
+          <div class="loading-title">🍽️ 小小洗碗大亨 3D</div>
+          <div id="loading-status" class="loading-status">正在高速加载 3D 渲染引擎…</div>
+          <button id="btn-loading-retry" class="loading-retry hidden" onclick="location.reload()">🔄 重新加载</button>
+        </div>
+      </div>
+
       <!-- 飘浮轻提示 -->
       <div id="toast-3d" class="toast-3d hidden"></div>
 
@@ -655,6 +714,87 @@
     </aside>
   </div>
 
-  <script type="module" src="./js/tycoonGame.js"></script>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('loading-status');
+      var retryBtn = document.getElementById('btn-loading-retry');
+      var spinnerEl = document.getElementById('loading-spinner');
+
+      function showFail(msg) {
+        if (spinnerEl) spinnerEl.classList.add('hidden');
+        if (statusEl) statusEl.textContent = '⚠️ 加载遇到问题：' + msg;
+        if (retryBtn) retryBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('error', function (e) {
+        if (document.getElementById('loading-overlay') && !document.getElementById('loading-overlay').classList.contains('hidden')) {
+          showFail((e && e.message) || '脚本执行异常');
+        }
+      });
+
+      function loadScript(url, timeoutMs, onOk, onErr) {
+        var s = document.createElement('script');
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          s.onload = s.onerror = null;
+          onErr('超时');
+        }, timeoutMs);
+        s.src = url;
+        s.async = false;
+        s.onload = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          onOk();
+        };
+        s.onerror = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          onErr('网络错误');
+        };
+        document.body.appendChild(s);
+      }
+
+      // 国内极速 CDN 优先 + 本地兜底，彻底解决国内手机访问 GitHub 大文件慢/卡死问题
+      var threeSources = [
+        { name: '国内加速节点1', url: 'https://s4.zstatic.net/ajax/libs/three.js/0.160.0/three.min.js' },
+        { name: '国内加速节点2', url: 'https://cdn.bootcdn.net/ajax/libs/three.js/0.160.0/three.min.js' },
+        { name: '本地引擎备份', url: './lib/three.min.js?v=3d2' }
+      ];
+
+      function tryLoadThree(idx) {
+        if (window.THREE) {
+          loadGameBundle();
+          return;
+        }
+        if (idx >= threeSources.length) {
+          showFail('3D 引擎下载失败，请切换 Wi-Fi/5G 后点击重试');
+          return;
+        }
+        var src = threeSources[idx];
+        if (statusEl) statusEl.textContent = '正在加载 3D 引擎 (' + src.name + ')…';
+        loadScript(src.url, 6500, function () {
+          if (window.THREE) loadGameBundle();
+          else tryLoadThree(idx + 1);
+        }, function () {
+          tryLoadThree(idx + 1);
+        });
+      }
+
+      function loadGameBundle() {
+        if (statusEl) statusEl.textContent = '正在搭建 3D 饭店与餐具模型…';
+        loadScript('./js/tycoon.bundle.js?v=3d2', 10000, function () {
+          // tycoonGame.js 启动后会自动隐藏 loading-overlay
+        }, function () {
+          showFail('游戏主脚本加载失败，请点击重试');
+        });
+      }
+
+      tryLoadThree(0);
+    })();
+  </script>
 </body>
 </html>
