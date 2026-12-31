@@ -1,0 +1,24 @@
+{
+  "description": "《疯狂洗盘子》微信小游戏项目配置",
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "server.py" },
+      { "type": "file", "value": "build_share_html.py" },
+      { "type": "file", "value": "index.html" },
+      { "type": "file", "value": "疯狂洗盘子_发给好友直接玩.html" },
+      { "type": "file", "value": "README.md" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true
+  },
+  "compileType": "game",
+  "libVersion": "3.4.0",
+  "appid": "touristappid",
+  "projectname": "wash-dishes",
+  "condition": {}
+}
