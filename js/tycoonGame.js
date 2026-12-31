@@ -77,12 +77,17 @@ export class DishwashTycoon3D {
     this.camera = new THREE.PerspectiveCamera(46, w / h, 0.5, 120);
     this.camera.position.set(0, 22, 19.5);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1.5, 2));
+    const isMobile = window.innerWidth <= 780;
+    try {
+      this.renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: false, powerPreference: 'default' });
+    } catch {
+      this.renderer = new THREE.WebGLRenderer({ antialias: false });
+    }
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1.5, isMobile ? 1.75 : 2));
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if ('SRGBColorSpace' in THREE) this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.appendChild(this.renderer.domElement);
 
     // 运行时实体集合
@@ -138,6 +143,10 @@ export class DishwashTycoon3D {
     this._bindUI();
     this._refreshHUD(true);
 
+    // 隐藏加载遮罩
+    const loaderEl = document.getElementById('loading-overlay');
+    if (loaderEl) loaderEl.classList.add('hidden');
+
     window.addEventListener('resize', () => this._onResize());
     this.clock = new THREE.Clock();
     this._animate();
@@ -183,8 +192,9 @@ export class DishwashTycoon3D {
     const sun = new THREE.DirectionalLight(0xfff7ed, 1.35);
     sun.position.set(14, 26, 16);
     sun.castShadow = true;
-    sun.shadow.mapSize.width = 1024;
-    sun.shadow.mapSize.height = 1024;
+    const isMobile = window.innerWidth <= 780;
+    sun.shadow.mapSize.width = isMobile ? 512 : 1024;
+    sun.shadow.mapSize.height = isMobile ? 512 : 1024;
     sun.shadow.camera.near = 4;
     sun.shadow.camera.far = 65;
     const d = 22;
