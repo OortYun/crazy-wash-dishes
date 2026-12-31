@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
-  <title>疯狂洗盘子 · 100 小瓷盘 → 10,000 大盘子</title>
+  <title>小小洗碗大亨 3D · 饭店养成升职加薪</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
     html, body {
@@ -16,152 +16,645 @@
       overflow: hidden;
       overscroll-behavior: none;
       background:
-        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
-        radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.2), transparent 45%),
-        #071426;
+        radial-gradient(circle at 20% 20%, rgba(132, 204, 22, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.22), transparent 45%),
+        #111c0d;
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-      color: #f8fafc;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .stage-wrap {
+    .app-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 26px;
       width: 100%;
       height: 100%;
-      padding: 16px;
+      padding: 12px;
     }
 
-    .phone-frame {
+    /* 手机竖屏 3D 主画面容器 */
+    .phone-stage {
       position: relative;
-      height: min(94dvh, 800px);
+      height: min(95dvh, 820px);
       aspect-ratio: 420 / 760;
-      max-width: 96vw;
-      border-radius: 30px;
-      padding: 9px;
-      background: linear-gradient(145deg, #334155, #0f172a);
+      max-width: 98vw;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #76c73a;
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.72),
-        0 0 0 2px rgba(125, 211, 252, 0.35),
-        inset 0 2px 3px rgba(255, 255, 255, 0.16);
-      display: flex;
+        0 0 0 4px #1f2937,
+        0 0 0 6px rgba(250, 204, 21, 0.35);
     }
 
-    #game-canvas {
+    #viewport-3d {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      border-radius: 22px;
-      display: block;
       touch-action: none;
-      cursor: pointer;
-      background: #0c233a;
     }
 
-    .side-guide {
-      width: 266px;
-      padding: 20px;
-      border-radius: 20px;
-      background: rgba(15, 28, 48, 0.86);
-      border: 1.5px solid rgba(125, 211, 252, 0.28);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    #viewport-3d canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+
+    /* ==================== 对标《小小木材商》顶部 HUD ==================== */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 7px;
+      pointer-events: none;
     }
 
-    .guide-badge {
-      display: inline-block;
-      align-self: flex-start;
-      padding: 4px 10px;
+    .res-bar {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr 1.25fr;
+      gap: 6px;
+    }
+
+    .res-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    .side-guide h2 {
-      font-size: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(6px);
+      font-size: 13.5px;
       font-weight: 900;
-      color: #fde047;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      overflow: hidden;
     }
 
-    .guide-list {
-      list-style: none;
+    .res-pill.job {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.9), rgba(120, 53, 15, 0.9));
+      border-color: #fde047;
+      color: #fef08a;
+      font-size: 12px;
+      justify-content: center;
+    }
+
+    .biz-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .biz-pill {
+      flex: 1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-align: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .biz-pill.ok { background: rgba(21, 128, 61, 0.88); color: #dcfce7; }
+    .biz-pill.warn { background: rgba(217, 119, 6, 0.92); color: #fef08a; }
+    .biz-pill.danger {
+      background: rgba(220, 38, 38, 0.95);
+      color: #fff;
+      animation: pulseWarn 0.9s infinite;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .washed-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+
+    .mission-banner {
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.74);
+      color: #fef9c3;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+    }
+
+    /* 左侧竖排浮标按钮（对标截图左侧加速/设置/升级按钮！） */
+    .left-tools {
+      position: absolute;
+      top: 148px;
+      left: 10px;
+      z-index: 12;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #e2e8f0;
     }
 
-    .guide-list strong { color: #ffffff; }
+    .float-btn {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #fff;
+      font-size: 21px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
 
-    .kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
+    .float-btn:active { transform: scale(0.92); }
+
+    .float-btn span {
+      font-size: 10px;
+      font-weight: 900;
+      margin-top: -1px;
+    }
+
+    .float-btn.turbo {
+      background: linear-gradient(180deg, #fbbf24, #ea580c);
+      color: #1c0a04;
+    }
+
+    .float-btn.upgrade {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fffbeb;
+    }
+
+    .red-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fde047;
+      border: 2px solid #dc2626;
+      animation: pulseWarn 0.8s infinite;
+    }
+
+    /* 底部操作栏：双手状态 + 拍洗加速按钮 */
+    .hud-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 12;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .carry-pill {
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+
+    .slap-btn {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease;
+    }
+
+    .slap-btn:active { transform: scale(0.92); }
+
+    .slap-btn.active-glow {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #1c0a04;
+      animation: pulseWarn 0.7s infinite;
+    }
+
+    /* 虚拟摇杆 */
+    .joy-base {
+      position: absolute;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.2);
+      border: 2.5px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 弹窗：升职加薪 & 装备升级 */
+    .modal-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(10, 15, 28, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-height: 82%;
       background: #1e293b;
-      border: 1px solid #38bdf8;
-      color: #bae6fd;
+      border: 3px solid #fde047;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+    }
+
+    .modal-head h3 { font-size: 17px; font-weight: 900; color: #fef08a; }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0f172a;
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #f59e0b;
+      color: #1c0a04;
+    }
+
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .up-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+    }
+
+    .up-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #1e3a5f;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .up-info { flex: 1; min-width: 0; }
+    .up-title { font-size: 14px; font-weight: 900; color: #fff; }
+    .up-lv { font-size: 11px; color: #38bdf8; margin-left: 4px; }
+    .up-sub { font-size: 11.5px; color: #fde047; font-weight: 700; margin: 2px 0; }
+    .up-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+
+    .up-buy-btn {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 2px solid #475569;
+      background: #334155;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .up-buy-btn.ready {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-color: #bbf7d0;
+      color: #fff;
+    }
+
+    .promo-card, .promo-next {
+      padding: 13px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+    }
+
+    .promo-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #1c0a04;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .promo-cur h4 { font-size: 19px; color: #fde047; margin-bottom: 4px; }
+    .promo-cur p { font-size: 12.5px; color: #e2e8f0; line-height: 1.5; }
+    .promo-desc { color: #94a3b8 !important; margin-top: 3px; }
+    .promo-next-head { font-size: 15px; color: #fff; margin-bottom: 6px; }
+    .promo-perk { font-size: 12px; color: #7dd3fc; line-height: 1.45; margin-bottom: 10px; }
+
+    .promo-reqs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .promo-reqs span {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #fca5a5;
       font-size: 11.5px;
       font-weight: 800;
     }
 
-    .wx-note {
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 12px;
-      line-height: 1.55;
-      color: #94a3b8;
+    .promo-reqs span.ok {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
     }
+
+    .promo-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: none;
+      background: #334155;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .promo-btn.ready {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c0a04;
+    }
+
+    /* 通关领奖弹窗 */
+    .clear-panel {
+      text-align: center;
+      padding: 22px 18px;
+    }
+
+    .clear-panel h3 { font-size: 22px; color: #fde047; margin-bottom: 10px; }
+    .clear-reward {
+      padding: 12px;
+      border-radius: 14px;
+      background: #0f172a;
+      color: #4ade80;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 12px 0 18px;
+    }
+
+    .toast-3d {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      max-width: 90%;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #fde047;
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 桌面侧边玩法卡 */
+    .side-guide {
+      width: 268px;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(20, 32, 18, 0.88);
+      border: 1.5px solid rgba(163, 230, 53, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .side-badge {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(132, 204, 22, 0.2);
+      border: 1px solid #84cc16;
+      color: #bef264;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .side-guide h2 { font-size: 20px; color: #fde047; }
+    .side-guide ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.5; color: #e2e8f0; }
+    .side-guide strong { color: #fff; }
+    .kbd { padding: 1px 6px; border-radius: 5px; background: #1e293b; border: 1px solid #84cc16; color: #bef264; font-size: 11.5px; font-weight: 800; }
 
     @media (max-width: 780px) {
       .side-guide { display: none; }
-      .stage-wrap { padding: 0; }
-      .phone-frame {
-        height: 100dvh;
+      .app-wrap { padding: 0; }
+      .phone-stage {
         width: 100vw;
+        height: 100%;
         max-width: none;
         aspect-ratio: auto;
         border-radius: 0;
-        padding: 0;
         box-shadow: none;
       }
-      #game-canvas { border-radius: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="stage-wrap">
-    <div class="phone-frame">
-      <canvas id="game-canvas"></canvas>
+  <div class="app-wrap">
+    <div class="phone-stage">
+      <div id="viewport-3d"></div>
+
+      <!-- 顶部资源 & 营业状态 & 任务栏 -->
+      <div class="hud-top">
+        <div class="res-bar">
+          <div class="res-pill">💵 <span id="hud-cash">20</span></div>
+          <div class="res-pill">💎 <span id="hud-gems">0</span></div>
+          <div class="res-pill job" id="hud-job">Lv.1 学徒洗碗工</div>
+        </div>
+        <div class="biz-row">
+          <div id="hud-biz" class="biz-pill ok">🏪 红火营业 100% | 脏:4/12 净:5</div>
+          <div class="washed-pill">✨ 已洗 <span id="hud-washed">0</span></div>
+        </div>
+        <div id="hud-mission" class="mission-banner">
+          欢迎来到洗碗大亨！跟随红色 3D 箭头去收餐台搬脏餐具！
+        </div>
+      </div>
+
+      <!-- 左侧悬浮按钮（对标《小小木材商》！） -->
+      <div class="left-tools">
+        <button id="btn-mute" class="float-btn" title="音效开关">🔊</button>
+        <button id="btn-turbo" class="float-btn turbo" title="免费狂飙加速">
+          ⚡<span id="turbo-label">加速</span>
+        </button>
+        <button id="btn-upgrade-open" class="float-btn upgrade" title="升职加薪与工具升级">
+          🏢<span>升职</span>
+          <i id="promo-dot" class="red-dot hidden"></i>
+        </button>
+        <button id="btn-reset-save" class="float-btn" title="重新开始存档">↺<span>重置</span></button>
+      </div>
+
+      <!-- 底部手持状态 + 拍洗加速 -->
+      <div class="hud-bottom">
+        <div id="carry-pill" class="carry-pill">双手：脏 0 · 净 0 / 4</div>
+        <button id="btn-slap-wash" class="slap-btn">👏 拍洗加速</button>
+      </div>
+
+      <!-- 手机单指虚拟摇杆 -->
+      <div id="joy-base" class="joy-base hidden">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+
+      <!-- 飘浮轻提示 -->
+      <div id="toast-3d" class="toast-3d hidden"></div>
+
+      <!-- 升职加薪 & 装备养成弹窗 -->
+      <div id="modal-upgrade" class="modal-mask hidden">
+        <div class="modal-panel">
+          <div class="modal-head">
+            <h3>🏢 UPGRADE · 升职加薪与设备升级</h3>
+            <button id="btn-close-upgrade" class="modal-close">✕</button>
+          </div>
+          <div class="modal-tabs">
+            <button id="tab-skills" class="tab-btn active">🛠️ 工具与养成</button>
+            <button id="tab-promo" class="tab-btn">👑 升职加薪</button>
+          </div>
+          <div id="upgrade-modal-body" class="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- 阶段通关领奖弹窗 -->
+      <div id="modal-stage-clear" class="modal-mask hidden">
+        <div class="modal-panel clear-panel">
+          <div style="font-size: 46px; margin-bottom: 6px;">🏆🎉</div>
+          <h3 id="stage-clear-title">第 1 关通关！</h3>
+          <p style="font-size: 13px; color: #cbd5e1;">饭店老板对你赞不绝口，发放通关奖金！</p>
+          <div id="stage-clear-reward" class="clear-reward">💵 +55 钞票 &nbsp;&nbsp; 💎 +10 钻石</div>
+          <button id="btn-claim-stage" class="promo-btn ready">🎁 领奖进入下一关！</button>
+        </div>
+      </div>
     </div>
 
+    <!-- 电脑端侧边指南 -->
     <aside class="side-guide">
-      <span class="guide-badge">🫧 微信小游戏双端通用版</span>
-      <h2>🍽️ 疯狂洗盘子秘籍</h2>
-      <ul class="guide-list">
-        <li>🖐️ <strong>真实搓污</strong>：按住鼠标在脏盘子上快速来回擦拭，油渍实时擦除、雪白发光！</li>
-        <li>👏 <strong>拍呗连击</strong>：狂点盘子、点【拍呗！】按钮或狂敲 <span class="kbd">Space</span> 空格键，直接震碎整槽油污！</li>
-        <li>🧽 <strong>切工具暴击</strong>：洗满 10 个解锁海绵抹布 &amp; 钢丝球，<strong>焦黑锅巴盘切钢丝球 ×2.6 暴击</strong>！</li>
-        <li>🧴 <strong>泡泡大招</strong>：能量满按【洗洁精大招】或 <span class="kbd">Q</span> 键全屏清盘！</li>
-        <li>🚚 <strong>第 2 关尺度暴走</strong>：100 小盘只是热身，第 2 关直面 <strong>10,000 个大盘子</strong>，解锁高压水枪、自动滚刷与洗碗龙卷风！</li>
+      <span class="side-badge">🧊 Low-Poly 3D 养成经营</span>
+      <h2>🍽️ 小小洗碗大亨 3D</h2>
+      <ul>
+        <li>🕹️ <strong>自由跑图</strong>：手机单指拖动虚拟摇杆，电脑按住鼠标拖动或用 <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 跑动！</li>
+        <li>🍜 <strong>多款 3D 餐具</strong>：瓷盘、拉面碗、玻璃水杯、竹筷捆、金边大盘、炖菜砂锅随机产生！</li>
+        <li>🏪 <strong>饭店营业联动</strong>：顾客吃饭产脏餐具，<strong>洗不完堆满或架上缺干净碗，顾客会生气离开、饭店营业暴跌！</strong></li>
+        <li>👏 <strong>站槽洗碗 + 拍洗</strong>：站蓝色洗碗池自动刷，狂点【👏 拍洗加速】或按 <span class="kbd">Space</span> 极速狂洗！</li>
+        <li>👑 <strong>升职加薪养成</strong>：踩地面解锁双槽、雇洗碗小工、建自动洗碗机、扩建饭店；进 <strong>UPGRADE</strong> 小屋升职加薪戴皇冠！</li>
       </ul>
-      <div class="wx-note">
-        ✅ 支持直接导入微信开发者工具（已内置转发分享接口），同目录还提供离线单文件 <code>疯狂洗盘子_发给好友直接玩.html</code>！
-      </div>
     </aside>
   </div>
 
-  <!--__GAME_SCRIPT__-->
-  <script type="module" src="./game.js"></script>
+  <script type="module" src="./js/tycoonGame.js"></script>
 </body>
 </html>
