@@ -320,6 +320,62 @@ export function createDirtyCounter() {
   return enableShadows(g);
 }
 
+/**
+ * 开局第 1 阶段专属：3D「小盘子山」木质托盘地台 + 醒目标识牌
+ */
+export function createDishMountainBase() {
+  const g = new THREE.Group();
+  const pallet = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 0.24, 10), mat(0xb45309));
+  pallet.position.y = 0.12;
+  g.add(pallet);
+
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.58, 0.06, 10), mat(0xd97706));
+  inner.position.y = 0.26;
+  g.add(inner);
+
+  const signTex = makeSignTexture('小盘子山 · 先刷光它！', '#991b1b', '#fef08a', '#f59e0b', 320, 76);
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.6, 0.12),
+    new THREE.MeshStandardMaterial({ map: signTex })
+  );
+  sign.position.set(0, 0.42, 1.85);
+  sign.rotation.x = -0.35;
+  g.add(sign);
+
+  return enableShadows(g);
+}
+
+/**
+ * 饭店尚未解锁前的工地锁牌占位（清爽不遮挡，刷完小盘子山立刻变身解锁圈！）
+ */
+export function createRestaurantPlotSign() {
+  const g = new THREE.Group();
+  // 四角施工木桩与虚线框
+  const postMat = mat(0xb45309);
+  [
+    [-2.8, -1.8], [2.8, -1.8], [-2.8, 1.8], [2.8, 1.8],
+  ].forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), postMat);
+    p.position.set(x, 0.45, z);
+    g.add(p);
+  });
+
+  const tex = makeSignTexture('🔒 刷完小盘子山解锁饭店', '#1e293b', '#fde047', '#f59e0b', 360, 88);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 0.88, 0.16),
+    new THREE.MeshStandardMaterial({ map: tex })
+  );
+  board.position.set(0, 1.25, 0);
+  board.rotation.x = -0.25;
+  g.add(board);
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 6), postMat);
+  pole.position.set(0, 0.5, 0);
+  g.add(pole);
+
+  return enableShadows(g);
+}
+
 export function createCleanRack() {
   const g = new THREE.Group();
   const frameMat = mat(0x0284c7, { metalness: 0.2 });
