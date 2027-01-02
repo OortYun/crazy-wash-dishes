@@ -628,11 +628,11 @@
           <div class="res-pill job" id="hud-job">Lv.1 学徒洗碗工</div>
         </div>
         <div class="biz-row">
-          <div id="hud-biz" class="biz-pill ok">🏪 红火营业 100% | 脏:4/12 净:5</div>
+          <div id="hud-biz" class="biz-pill warn">⛰️ 小盘子山剩余：20 件（刷完解锁饭店！）</div>
           <div class="washed-pill">✨ 已洗 <span id="hud-washed">0</span></div>
         </div>
         <div id="hud-mission" class="mission-banner">
-          欢迎来到洗碗大亨！跟随红色 3D 箭头去收餐台搬脏餐具！
+          第 1 关 · 刷光小盘子山：先把眼前这座 20 件【小盘子山】全部搬去洗净上架！
         </div>
       </div>
 
@@ -693,9 +693,9 @@
         <div class="modal-panel clear-panel">
           <div style="font-size: 46px; margin-bottom: 6px;">🏆🎉</div>
           <h3 id="stage-clear-title">第 1 关通关！</h3>
-          <p style="font-size: 13px; color: #cbd5e1;">饭店老板对你赞不绝口，发放通关奖金！</p>
-          <div id="stage-clear-reward" class="clear-reward">💵 +55 钞票 &nbsp;&nbsp; 💎 +10 钻石</div>
-          <button id="btn-claim-stage" class="promo-btn ready">🎁 领奖进入下一关！</button>
+          <p id="stage-clear-sub" style="font-size: 13px; color: #cbd5e1; line-height: 1.5;">小盘子山彻底刷光啦！</p>
+          <div id="stage-clear-reward" class="clear-reward">💵 +80 钞票 &nbsp;&nbsp; 💎 +15 钻石</div>
+          <button id="btn-claim-stage" class="promo-btn ready">🎁 领奖继续！</button>
         </div>
       </div>
     </div>
@@ -785,8 +785,8 @@
       }
 
       function loadGameBundle() {
-        if (statusEl) statusEl.textContent = '正在搭建 3D 饭店与餐具模型…';
-        loadScript('./js/tycoon.bundle.js?v=3d2', 10000, function () {
+        if (statusEl) statusEl.textContent = '正在搭建 3D 小盘子山与洗碗池…';
+        loadScript('./js/tycoon.bundle.js?v=3d3', 10000, function () {
           // tycoonGame.js 启动后会自动隐藏 loading-overlay
         }, function () {
           showFail('游戏主脚本加载失败，请点击重试');
