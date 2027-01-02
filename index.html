@@ -500,6 +500,74 @@
       margin: 12px 0 18px;
     }
 
+    /* 🖐️ 实时手搓洗碗特写浮层 */
+    .scrub-panel {
+      width: 100%;
+      background: #0f172a;
+      border: 3px solid #38bdf8;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    .scrub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+    }
+
+    .scrub-head-text h3 { font-size: 16px; font-weight: 900; color: #fef08a; }
+    .scrub-head-text p { font-size: 11.5px; color: #e0f2fe; margin-top: 2px; font-weight: 700; }
+
+    #scrub-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 360 / 290;
+      touch-action: none;
+      cursor: grab;
+      background: #0284c7;
+    }
+
+    #scrub-canvas:active { cursor: grabbing; }
+
+    .scrub-footer {
+      padding: 10px 12px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .scrub-tool-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .scrub-tool-btn.active {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border-color: #ffffff;
+      color: #1c0a04;
+    }
+
+    .scrub-tip-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #bae6fd;
+      text-align: center;
+      line-height: 1.4;
+    }
+
     .toast-3d {
       position: absolute;
       bottom: 72px;
@@ -649,10 +717,10 @@
         <button id="btn-reset-save" class="float-btn" title="重新开始存档">↺<span>重置</span></button>
       </div>
 
-      <!-- 底部手持状态 + 拍洗加速 -->
+      <!-- 底部手持状态 + 手搓洗盘 -->
       <div class="hud-bottom">
         <div id="carry-pill" class="carry-pill">双手：脏 0 · 净 0 / 4</div>
-        <button id="btn-slap-wash" class="slap-btn">👏 拍洗加速</button>
+        <button id="btn-slap-wash" class="slap-btn">🖐️ 手搓洗盘</button>
       </div>
 
       <!-- 手机单指虚拟摇杆 -->
@@ -672,6 +740,21 @@
 
       <!-- 飘浮轻提示 -->
       <div id="toast-3d" class="toast-3d hidden"></div>
+
+      <!-- 🖐️ 实时手搓洗碗特写浮层 -->
+      <div id="modal-scrub" class="modal-mask hidden">
+        <div class="scrub-panel">
+          <div class="scrub-head">
+            <div class="scrub-head-text">
+              <h3 id="scrub-title">🖐️ 徒手搓洗盘子</h3>
+              <p id="scrub-sub">手指按住油污来回狂搓！</p>
+            </div>
+            <button id="btn-close-scrub" class="modal-close" title="收起返回 3D 地图">✕</button>
+          </div>
+          <canvas id="scrub-canvas"></canvas>
+          <div id="scrub-tool-row" class="scrub-footer"></div>
+        </div>
+      </div>
 
       <!-- 升职加薪 & 装备养成弹窗 -->
       <div id="modal-upgrade" class="modal-mask hidden">
@@ -785,8 +868,8 @@
       }
 
       function loadGameBundle() {
-        if (statusEl) statusEl.textContent = '正在搭建 3D 小盘子山与洗碗池…';
-        loadScript('./js/tycoon.bundle.js?v=3d3', 10000, function () {
+        if (statusEl) statusEl.textContent = '正在搭建 3D 小盘子山与手搓洗碗台…';
+        loadScript('./js/tycoon.bundle.js?v=3d4', 10000, function () {
           // tycoonGame.js 启动后会自动隐藏 loading-overlay
         }, function () {
           showFail('游戏主脚本加载失败，请点击重试');
