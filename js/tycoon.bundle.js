@@ -292,16 +292,19 @@ const audio = new TycoonAudio();
 
 // ===== tycoonConfig.js =====
 /**
- * 《小小洗碗大亨 3D》养成、餐具种类、职位升职加薪、建筑解锁与关卡任务配置
+ * 《小小洗碗大亨 3D》渐进式成长配置
+ * 节奏：阶段 1 刷光 20 件 3D「小盘子山」 → 踩圈建起「红火大饭店」 → 饭店营业 & 逐阶扩建升职加薪！
  */
 
+const INITIAL_MOUNTAIN_COUNT = 20;
+
 const DISH_TYPES = [
-  { id: 'plate',      name: '青花小瓷盘', icon: '🍽️', value: 8,  washTime: 0.72, weight: 28 },
-  { id: 'bowl',       name: '拉面大瓷碗', icon: '🍜', value: 10, washTime: 0.85, weight: 24 },
-  { id: 'cup',        name: '玻璃水杯',   icon: '🥛', value: 7,  washTime: 0.62, weight: 22 },
-  { id: 'chopsticks', name: '红油竹筷捆', icon: '🥢', value: 6,  washTime: 0.55, weight: 18 },
-  { id: 'big_plate',  name: '宴席金边盘', icon: '🥘', value: 16, washTime: 1.05, weight: 12, minStage: 2 },
-  { id: 'pot',        name: '炖菜大砂锅', icon: '🍲', value: 22, washTime: 1.25, weight: 8,  minStage: 3 },
+  { id: 'plate',      name: '青花小瓷盘', icon: '🍽️', value: 8,  washTime: 0.65, weight: 30 },
+  { id: 'bowl',       name: '拉面大瓷碗', icon: '🍜', value: 10, washTime: 0.78, weight: 24 },
+  { id: 'cup',        name: '玻璃水杯',   icon: '🥛', value: 7,  washTime: 0.56, weight: 22 },
+  { id: 'chopsticks', name: '红油竹筷捆', icon: '🥢', value: 6,  washTime: 0.50, weight: 18 },
+  { id: 'big_plate',  name: '宴席金边盘', icon: '🥘', value: 16, washTime: 0.98, weight: 12, minStage: 3 },
+  { id: 'pot',        name: '炖菜大砂锅', icon: '🍲', value: 22, washTime: 1.15, weight: 8,  minStage: 4 },
 ];
 
 function pickRandomDishType(stageNum = 1) {
@@ -315,7 +318,7 @@ function pickRandomDishType(stageNum = 1) {
   return pool[0];
 }
 
-// 升职加薪养成线（每升一职：底薪暴涨 + 餐具收益加成 + 3D 主角换装/戴皇冠！）
+// 升职加薪养成线
 const PROMOTIONS = [
   {
     level: 1,
@@ -328,27 +331,27 @@ const PROMOTIONS = [
     shirtColor: 0x3b82f6,
     apronColor: 0xf8fafc,
     hatType: 'none',
-    desc: '刚入职饭店后厨，徒手洗盘起步！',
+    desc: '刚来后厨，先把眼前这座小盘子山刷干净！',
   },
   {
     level: 2,
     title: '双手洗碗师',
     salary: 28,
     incomeMult: 1.35,
-    reqWashed: 10,
+    reqWashed: 15,
     costCash: 45,
     costGems: 5,
     shirtColor: 0x10b981,
     apronColor: 0xfef3c7,
     hatType: 'bandana',
-    desc: '晋升正式工！底薪翻倍，解锁左右开弓气场！',
+    desc: '晋升正式工！底薪翻倍，全店收益 +35%！',
   },
   {
     level: 3,
     title: '后厨洗消组长',
-    salary: 60,
+    salary: 65,
     incomeMult: 1.75,
-    reqWashed: 35,
+    reqWashed: 45,
     costCash: 140,
     costGems: 15,
     shirtColor: 0xf59e0b,
@@ -359,9 +362,9 @@ const PROMOTIONS = [
   {
     level: 4,
     title: '洗碗车间主管',
-    salary: 130,
+    salary: 140,
     incomeMult: 2.3,
-    reqWashed: 90,
+    reqWashed: 110,
     costCash: 340,
     costGems: 35,
     shirtColor: 0xef4444,
@@ -372,22 +375,22 @@ const PROMOTIONS = [
   {
     level: 5,
     title: '大饭店合伙人',
-    salary: 280,
+    salary: 290,
     incomeMult: 3.1,
-    reqWashed: 220,
+    reqWashed: 240,
     costCash: 750,
     costGems: 75,
     shirtColor: 0x8b5cf6,
     apronColor: 0xfde047,
     hatType: 'chef',
-    desc: '拿下饭店干股！每洗一只盘子都是金子！',
+    desc: '拿下饭店干股！每洗一只餐具都是金子！',
   },
   {
     level: 6,
     title: '餐饮帝国老板',
-    salary: 600,
+    salary: 620,
     incomeMult: 4.5,
-    reqWashed: 500,
+    reqWashed: 520,
     costCash: 1600,
     costGems: 140,
     shirtColor: 0x111827,
@@ -397,15 +400,15 @@ const PROMOTIONS = [
   },
 ];
 
-// UPGRADE 小屋技能养成升级
+// UPGRADE 小屋养成升级
 const SKILL_UPGRADES = [
   {
     id: 'tool',
     name: '洗碗工具',
     icon: '🧽',
     maxLevel: 5,
-    baseCost: 20,
-    costGrowth: 2.1,
+    baseCost: 18,
+    costGrowth: 2.05,
     tierLabels: [
       '徒手单洗 (1个)',
       '双手洗一双 (×2)',
@@ -414,14 +417,14 @@ const SKILL_UPGRADES = [
       '高压水柱冲刷',
       '超声波光速洗',
     ],
-    desc: '大幅加快洗碗速度，并同步提升一次可洗件数！',
+    desc: '大幅加快洗碗速度，升级后一次能同时洗一双甚至更多！',
   },
   {
     id: 'capacity',
     name: '双手端盘量',
     icon: '💪',
     maxLevel: 5,
-    baseCost: 18,
+    baseCost: 16,
     costGrowth: 1.9,
     values: [4, 6, 9, 13, 18, 25],
     desc: '双手一次能端起更多 3D 脏盘、汤碗、水杯与筷子！',
@@ -431,10 +434,10 @@ const SKILL_UPGRADES = [
     name: '后厨跑腿速度',
     icon: '👟',
     maxLevel: 5,
-    baseCost: 16,
+    baseCost: 15,
     costGrowth: 1.85,
-    values: [6.8, 7.9, 9.0, 10.2, 11.5, 13.0],
-    desc: '走位丝滑如风，收盘送碗快人一步！',
+    values: [7.0, 8.1, 9.2, 10.4, 11.7, 13.2],
+    desc: '走位丝滑如风，搬盘洗碗快人一步！',
   },
   {
     id: 'menu',
@@ -444,7 +447,7 @@ const SKILL_UPGRADES = [
     baseCost: 30,
     costGrowth: 2.0,
     values: [1.0, 1.35, 1.75, 2.25, 2.9, 3.8],
-    desc: '升级饭店招牌菜，每位顾客结账暴撒更多钞票！',
+    desc: '饭店开业后提升招牌菜档次，顾客结账暴撒更多钞票！',
   },
 ];
 
@@ -452,43 +455,57 @@ function getSkillCost(skillDef, currentLv) {
   return Math.round(skillDef.baseCost * Math.pow(skillDef.costGrowth, currentLv));
 }
 
-// 地图上的 3D 地面发光解锁圈（踩上去花钱自动建设！）
+// 地图上的渐进式 3D 解锁圈（showAfter 控制何时现身，保持画面干净不杂乱！）
 const UNLOCK_PADS = [
   {
     id: 'double_sink',
     name: '双槽洗碗台',
     shortDesc: '一次洗一双！',
-    cost: 25,
-    x: 5.8,
-    z: 4.0,
+    cost: 28,
+    x: 5.6,
+    z: 4.1,
     color: 0x38bdf8,
+    showWhen: (st) => st.totalWashed >= 6, // 刷盘子山中途即可解锁，体验一次洗一双！
+  },
+  {
+    id: 'restaurant',
+    name: '建红火大饭店',
+    shortDesc: '刷完小山开启营业！',
+    cost: 45,
+    x: -4.8,
+    z: -1.6,
+    color: 0xef4444,
+    showWhen: (st) => st.mountainCleared, // 必须先刷完小盘子山才解锁饭店！
   },
   {
     id: 'helper_1',
     name: '雇 1 号洗碗小工',
     shortDesc: '自动搬盘洗碗',
-    cost: 85,
-    x: 9.2,
-    z: 0.6,
+    cost: 90,
+    x: 9.0,
+    z: 0.8,
     color: 0x22c55e,
+    showWhen: (st) => st.unlocks.restaurant,
   },
   {
     id: 'patio_tables',
     name: '扩建露天餐桌',
     shortDesc: '顾客+2 营收翻倍',
-    cost: 150,
+    cost: 160,
     x: -7.2,
-    z: 7.2,
+    z: 6.4,
     color: 0xf59e0b,
+    showWhen: (st) => st.unlocks.restaurant && (st.unlocks.helper_1 || st.totalWashed >= 35),
   },
   {
     id: 'auto_washer',
     name: '全自动洗碗机',
     shortDesc: '放入自动狂洗！',
     cost: 280,
-    x: 8.8,
-    z: -3.2,
+    x: 8.6,
+    z: -3.0,
     color: 0xa855f7,
+    showWhen: (st) => st.unlocks.restaurant && st.unlocks.helper_1,
   },
   {
     id: 'helper_2',
@@ -496,66 +513,73 @@ const UNLOCK_PADS = [
     shortDesc: '双倍自动运营',
     cost: 460,
     x: 2.2,
-    z: 7.2,
+    z: 6.8,
     color: 0xec4899,
+    showWhen: (st) => st.unlocks.auto_washer,
   },
   {
     id: 'vip_banquet',
     name: 'VIP 大席餐桌',
     shortDesc: '高额钻石小费！',
-    cost: 720,
+    cost: 700,
     x: -1.8,
-    z: 7.2,
+    z: 6.8,
     color: 0xef4444,
+    showWhen: (st) => st.unlocks.patio_tables && st.unlocks.auto_washer,
   },
 ];
 
-// 分阶段通关任务（通关弹窗领钞票 + 钻石大奖！）
+// 分阶段渐进式主线通关奖励
 const STAGE_MISSIONS = [
   {
     stage: 1,
-    name: '第 1 关 · 初入后厨',
-    hint: '去饭店收餐台搬脏餐具 → 到洗碗池洗净 → 放回干净架（目标 10 件）',
-    targetWashed: 10,
+    name: '第 1 关 · 刷光小盘子山',
+    hint: '先把眼前这座 20 件【小盘子山】全部搬去洗净上架！（可先攒钱升工具）',
+    targetWashed: INITIAL_MOUNTAIN_COUNT,
     reqUnlock: null,
-    rewardCash: 55,
-    rewardGems: 10,
+    rewardCash: 80,
+    rewardGems: 15,
+    clearSub: '小盘子山彻底刷光啦！现在可以去左侧踩圈建造【红火大饭店】开业赚钱！',
   },
   {
     stage: 2,
-    name: '第 2 关 · 升级洗一双',
-    hint: '踩地面蓝圈解锁【双槽洗碗台】，并累计洗净 30 件餐具！',
-    targetWashed: 30,
-    reqUnlock: 'double_sink',
-    rewardCash: 140,
-    rewardGems: 22,
+    name: '第 2 关 · 红火饭店开业',
+    hint: '踩左侧红圈建起【红火大饭店】，招呼首批顾客并累计洗净 45 件餐具！',
+    targetWashed: 45,
+    reqUnlock: 'restaurant',
+    rewardCash: 160,
+    rewardGems: 25,
+    clearSub: '饭店生意红火起来啦！快雇洗碗小工一起撑起后厨吧！',
   },
   {
     stage: 3,
-    name: '第 3 关 · 招兵买马',
-    hint: '雇佣【1 号洗碗小工】缓解饭店压力，累计洗净 80 件餐具！',
-    targetWashed: 80,
+    name: '第 3 关 · 雇工扩建后厨',
+    hint: '雇佣【1 号洗碗小工】稳住营业状态，累计洗净 100 件餐具！',
+    targetWashed: 100,
     reqUnlock: 'helper_1',
-    rewardCash: 300,
-    rewardGems: 40,
+    rewardCash: 340,
+    rewardGems: 45,
+    clearSub: '后厨人手齐了！继续解锁全自动洗碗机实现财富自由！',
   },
   {
     stage: 4,
-    name: '第 4 关 · 饭店大扩张',
-    hint: '扩建【露天餐桌】并建造【全自动洗碗机】，累计洗净 180 件餐具！',
-    targetWashed: 180,
+    name: '第 4 关 · 全自动洗碗厂',
+    hint: '建造【全自动洗碗机】并扩建露天餐桌，累计洗净 220 件餐具！',
+    targetWashed: 220,
     reqUnlock: 'auto_washer',
-    rewardCash: 650,
-    rewardGems: 75,
+    rewardCash: 700,
+    rewardGems: 85,
+    clearSub: '全自动洗碗机轰隆运转！离登顶餐饮洗碗帝国只差最后一步！',
   },
   {
     stage: 5,
-    name: '第 5 关 · 洗碗餐饮帝国',
-    hint: '解锁【VIP 大席餐桌】，冲刺洗净 400 件各类餐具登顶大老板！',
-    targetWashed: 400,
+    name: '第 5 关 · 餐饮洗碗帝国',
+    hint: '解锁【VIP 大席餐桌】，冲刺累计洗净 450 件各类餐具加冕老板！',
+    targetWashed: 450,
     reqUnlock: 'vip_banquet',
-    rewardCash: 1500,
-    rewardGems: 150,
+    rewardCash: 1600,
+    rewardGems: 160,
+    clearSub: '恭喜登顶餐饮洗碗帝国！你已解锁全部设施，继续自由养成吧！',
   },
 ];
 
@@ -876,6 +900,62 @@ function createDirtyCounter() {
   );
   sign.position.set(0, 0.52, 0.8);
   g.add(sign);
+
+  return enableShadows(g);
+}
+
+/**
+ * 开局第 1 阶段专属：3D「小盘子山」木质托盘地台 + 醒目标识牌
+ */
+function createDishMountainBase() {
+  const g = new THREE.Group();
+  const pallet = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 0.24, 10), mat(0xb45309));
+  pallet.position.y = 0.12;
+  g.add(pallet);
+
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.58, 0.06, 10), mat(0xd97706));
+  inner.position.y = 0.26;
+  g.add(inner);
+
+  const signTex = makeSignTexture('小盘子山 · 先刷光它！', '#991b1b', '#fef08a', '#f59e0b', 320, 76);
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.6, 0.12),
+    new THREE.MeshStandardMaterial({ map: signTex })
+  );
+  sign.position.set(0, 0.42, 1.85);
+  sign.rotation.x = -0.35;
+  g.add(sign);
+
+  return enableShadows(g);
+}
+
+/**
+ * 饭店尚未解锁前的工地锁牌占位（清爽不遮挡，刷完小盘子山立刻变身解锁圈！）
+ */
+function createRestaurantPlotSign() {
+  const g = new THREE.Group();
+  // 四角施工木桩与虚线框
+  const postMat = mat(0xb45309);
+  [
+    [-2.8, -1.8], [2.8, -1.8], [-2.8, 1.8], [2.8, 1.8],
+  ].forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), postMat);
+    p.position.set(x, 0.45, z);
+    g.add(p);
+  });
+
+  const tex = makeSignTexture('🔒 刷完小盘子山解锁饭店', '#1e293b', '#fde047', '#f59e0b', 360, 88);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 0.88, 0.16),
+    new THREE.MeshStandardMaterial({ map: tex })
+  );
+  board.position.set(0, 1.25, 0);
+  board.rotation.x = -0.25;
+  g.add(board);
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 6), postMat);
+  pole.position.set(0, 0.5, 0);
+  g.add(pole);
 
   return enableShadows(g);
 }
@@ -1255,35 +1335,36 @@ function createUnlockPad3D(padDef) {
 
 // ===== tycoonGame.js =====
 /**
- * 《小小洗碗大亨 3D》Three.js 核心经营养成引擎
- * 结合：3D 低多边形自由跑图 + 饭店顾客营业与脏盘警戒 + 6款随机3D餐具 + 升职加薪 + 通关大奖！
+ * 《小小洗碗大亨 3D》Three.js 渐进式养成经营主引擎
+ * 阶段 1：开局专注刷光一座 3D「小盘子山」（20 件多款脏餐具）→ 拿通关奖励解锁饭店！
+ * 阶段 2：踩圈弹跳建起「红火大饭店」→ 3D 顾客进店产脏餐具（洗不完影响营业）→ 雇工、自动洗碗机、升职加薪！
  */
 
 
 
 
 
-const SAVE_KEY = 'dishwash_tycoon_3d_v1';
+const SAVE_KEY = 'dishwash_tycoon_3d_v2';
 
-// 核心世界站点坐标
+// 核心世界站点坐标（开局动线极度紧凑顺手！）
 const POS = {
   restaurant: new THREE.Vector3(-6.2, 0, -5.6),
   upgradeHouse: new THREE.Vector3(7.6, 0, -6.4),
   upgradePad: new THREE.Vector3(7.4, 0, -3.7),
-  dirtyCounter: new THREE.Vector3(-2.3, 0, -0.5),
-  dirtyPickupPad: new THREE.Vector3(-2.3, 0, 1.3),
-  cleanRack: new THREE.Vector3(0.6, 0, -4.6),
-  cleanDropPad: new THREE.Vector3(0.6, 0, -2.9),
-  washStation: new THREE.Vector3(5.6, 0, -0.5),
-  washPad: new THREE.Vector3(5.6, 0, 1.4),
-  cashZone: new THREE.Vector3(-1.4, 0, 3.6),
-  autoWasher: new THREE.Vector3(8.8, 0, -3.2),
-  autoWasherPad: new THREE.Vector3(6.8, 0, -2.2),
+  dirtyCounter: new THREE.Vector3(-1.9, 0, 0.0),
+  dirtyPickupPad: new THREE.Vector3(-1.9, 0, 1.85),
+  cleanRack: new THREE.Vector3(1.4, 0, -4.1),
+  cleanDropPad: new THREE.Vector3(1.4, 0, -2.4),
+  washStation: new THREE.Vector3(5.2, 0, 0.0),
+  washPad: new THREE.Vector3(5.2, 0, 1.9),
+  cashZone: new THREE.Vector3(-1.6, 0, 4.1),
+  autoWasher: new THREE.Vector3(8.6, 0, -3.0),
+  autoWasherPad: new THREE.Vector3(6.6, 0, -2.1),
 };
 
 const BASE_TABLES = [
-  { x: -7.8, z: 1.6, vip: false, group: 'base' },
-  { x: -4.8, z: 1.6, vip: false, group: 'base' },
+  { x: -7.8, z: 1.6, vip: false, group: 'restaurant' },
+  { x: -4.8, z: 1.6, vip: false, group: 'restaurant' },
   { x: -7.8, z: 5.2, vip: false, group: 'patio_tables' },
   { x: -4.8, z: 5.2, vip: false, group: 'patio_tables' },
   { x: -1.8, z: 6.4, vip: true, group: 'vip_banquet' },
@@ -1297,12 +1378,12 @@ class DishwashTycoon3D {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x88d44b);
-    this.scene.fog = new THREE.Fog(0x88d44b, 34, 62);
+    this.scene.fog = new THREE.Fog(0x88d44b, 38, 68);
 
     const w = this.container.clientWidth || 420;
     const h = this.container.clientHeight || 760;
     this.camera = new THREE.PerspectiveCamera(46, w / h, 0.5, 120);
-    this.camera.position.set(0, 22, 19.5);
+    this.camera.position.set(1.5, 21.5, 19.5);
 
     const isMobile = window.innerWidth <= 780;
     try {
@@ -1317,23 +1398,29 @@ class DishwashTycoon3D {
     if ('SRGBColorSpace' in THREE) this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.appendChild(this.renderer.domElement);
 
-    // 运行时实体集合
-    this.dirtyPile = []; // [{ type, mesh }]
-    this.cleanPile = []; // [{ type, mesh }]
-    this.cashBills = []; // [{ amount, mesh }]
-    this.playerCarry = []; // [{ type, dirty, mesh }]
-    this.tables = []; // [{ x, z, vip, unlocked, mesh, occupant }]
+    // 实体集合
+    this.dirtyPile = [];
+    this.cleanPile = [];
+    this.cashBills = [];
+    this.playerCarry = [];
+    this.tables = [];
     this.customers = [];
     this.helpers = [];
     this.unlockPads = {};
     this.fxParticles = [];
+    this.popInAnimations = []; // 建筑弹跳生长动效 [{ mesh, t }]
     this.autoWasherQueue = [];
+
+    this.restaurantMesh = null;
+    this.plotSignMesh = null;
+    this.mountainBaseMesh = null;
+    this.dirtyCounterMesh = null;
     this.autoWasherMesh = null;
     this.washStationMesh = null;
     this.autoWashTimer = 0;
 
-    // 玩家与交互状态
-    this.playerPos = new THREE.Vector3(1.5, 0, 2.8);
+    // 玩家与状态
+    this.playerPos = new THREE.Vector3(1.6, 0, 2.6);
     this.playerYaw = 0;
     this.washProgress = 0;
     this.washStreak = 0;
@@ -1341,24 +1428,24 @@ class DishwashTycoon3D {
     this.nearUpgradeLock = false;
     this.pickupTimer = 0;
     this.dropTimer = 0;
-    this.customerSpawnTimer = 1.0;
-    this.salaryTimer = 12.0;
+    this.customerSpawnTimer = 1.5;
+    this.salaryTimer = 14.0;
     this.turboTimer = 0;
     this.turboCooldown = 0;
-    this.businessHealth = 100; // 0 ~ 100，受脏盘堆满/缺干净盘影响！
+    this.businessHealth = 100;
     this.warnCooldown = 0;
     this.pendingStageReward = null;
     this.uiSyncTimer = 0;
     this.saveTimer = 0;
 
-    // 摇杆 & 键盘状态
+    // 摇杆与按键
     this.joyActive = false;
     this.joyOriginX = 0;
     this.joyOriginY = 0;
     this.joyDx = 0;
     this.joyDy = 0;
     this.keys = {};
-    this.activeTab = 'skills'; // 'skills' | 'promo'
+    this.activeTab = 'skills';
     this.modalOpen = false;
 
     this._setupLights();
@@ -1366,11 +1453,11 @@ class DishwashTycoon3D {
     this._buildPlayer();
     this._applySavedUnlocks();
     this._seedInitialDishes();
+    this._syncPadVisibility();
     this._bindControls();
     this._bindUI();
-    this._refreshHUD(true);
+    this._refreshHUD();
 
-    // 隐藏加载遮罩
     const loaderEl = document.getElementById('loading-overlay');
     if (loaderEl) loaderEl.classList.add('hidden');
 
@@ -1381,14 +1468,16 @@ class DishwashTycoon3D {
 
   _loadState() {
     const defaults = {
-      cash: 20,
+      cash: 10,
       gems: 0,
       totalWashed: 0,
-      stageIndex: 0, // 0..4
-      promoLevel: 1, // 1..6
+      mountainCleared: false,
+      stageIndex: 0,
+      promoLevel: 1,
       skills: { tool: 0, capacity: 0, speed: 0, menu: 0 },
       unlocks: {
         double_sink: false,
+        restaurant: false,
         helper_1: false,
         patio_tables: false,
         auto_washer: false,
@@ -1413,7 +1502,7 @@ class DishwashTycoon3D {
   }
 
   _setupLights() {
-    const hemi = new THREE.HemisphereLight(0xfffbeb, 0x4d7c0f, 0.95);
+    const hemi = new THREE.HemisphereLight(0xfffbeb, 0x4d7c0f, 0.96);
     this.scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xfff7ed, 1.35);
@@ -1433,9 +1522,8 @@ class DishwashTycoon3D {
     this.scene.add(sun);
   }
 
-  /* ==================== 搭建 3D 低多边形世界 ==================== */
+  /* ==================== 搭建 3D 世界（开局清爽聚焦「小盘子山」！） ==================== */
   _buildWorld() {
-    // 1. 翠绿草地地面
     const grass = new THREE.Mesh(
       new THREE.PlaneGeometry(90, 90),
       new THREE.MeshStandardMaterial({ color: 0x76c73a, roughness: 0.92 })
@@ -1444,7 +1532,6 @@ class DishwashTycoon3D {
     grass.receiveShadow = true;
     this.scene.add(grass);
 
-    // 2. 暖黄沙土广场与弯弯曲曲的小路（对标《小小木材商》！）
     const sandMat = new THREE.MeshStandardMaterial({ color: 0xf4e393, roughness: 0.95 });
     const addPadCircle = (x, z, r) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 24), sandMat);
@@ -1461,16 +1548,16 @@ class DishwashTycoon3D {
       this.scene.add(m);
     };
 
-    addPadCircle(-6.2, 2.2, 4.4); // 饭店门前广场
-    addPadCircle(5.6, 1.0, 3.6);  // 洗碗工坊广场
-    addPadCircle(0.8, 12.2, 4.6); // 入口大转盘
-    addPathStrip(-2.6, 1.2, 5.6, 1.2, 2.2);   // 收餐台 -> 洗碗池主通道
-    addPathStrip(0.6, -3.2, 5.6, 0.6, 1.7);   // 洗碗池 -> 干净架
-    addPathStrip(-2.6, 0.8, 0.6, -3.2, 1.6);  // 收餐台 -> 干净架
-    addPathStrip(5.6, -0.5, 7.4, -3.8, 1.7);  // 洗碗池 -> UPGRADE 小屋
-    addPathStrip(-5.5, 5.0, -0.5, 11.5, 2.3); // 顾客入店主路
+    addPadCircle(-5.8, 1.8, 4.2); // 饭店空地/未来广场
+    addPadCircle(5.2, 1.2, 3.5);  // 洗碗池广场
+    addPadCircle(0.8, 12.2, 4.5); // 南门转盘
+    addPathStrip(-2.0, 1.4, 5.2, 1.4, 2.3);
+    addPathStrip(1.4, -3.0, 5.2, 0.8, 1.7);
+    addPathStrip(-1.9, 0.8, 1.4, -3.0, 1.7);
+    addPathStrip(5.2, 0.0, 7.4, -3.7, 1.6);
+    addPathStrip(-5.2, 4.8, -0.5, 11.5, 2.2);
 
-    // 3. 后排围栏（木栅栏，还原截图！）
+    // 木栅栏
     const fenceBack = createFenceSegment(28);
     fenceBack.position.set(0, 0, -10.8);
     this.scene.add(fenceBack);
@@ -1485,43 +1572,45 @@ class DishwashTycoon3D {
     fenceRight.position.set(13.5, 0, 0);
     this.scene.add(fenceRight);
 
-    // 4. 左上绿松林 + 右上秋色枫树林（与截图同款配色层次！）
-    const pineCoords = [
+    // 左上绿松林 + 右上秋枫林
+    [
       [-12.5, -13.5, 1.3], [-9.5, -14.0, 1.15], [-6.5, -13.2, 1.25], [-3.5, -14.2, 1.1],
       [-15.2, -9.5, 1.2], [-15.5, -5.0, 1.3], [-15.0, 0.5, 1.1], [-14.8, 5.5, 1.2],
       [-11.2, -12.0, 0.95], [-1.2, -13.5, 1.05],
-    ];
-    pineCoords.forEach(([x, z, s]) => {
+    ].forEach(([x, z, s]) => {
       const t = createPineTree(s);
       t.position.set(x, 0, z);
       this.scene.add(t);
     });
 
-    const autumnCoords = [
+    [
       [2.2, -13.6, 1.2], [5.4, -14.0, 1.3], [8.8, -13.4, 1.15], [12.0, -13.8, 1.25],
       [15.2, -10.0, 1.2], [15.6, -5.5, 1.15], [15.2, -0.5, 1.25], [15.4, 4.5, 1.1],
       [4.0, -12.2, 0.95], [10.6, -12.1, 1.0],
-    ];
-    autumnCoords.forEach(([x, z, s]) => {
+    ].forEach(([x, z, s]) => {
       const t = createAutumnTree(s);
       t.position.set(x, 0, z);
       this.scene.add(t);
     });
 
-    // 零散小石块与草簇装饰
-    [
-      [-0.5, -8.5, 1.1], [3.5, -8.0, 0.9], [11.5, 6.2, 1.2], [-11.0, 8.2, 1.0],
-    ].forEach(([x, z, s]) => {
+    [[-0.5, -8.5, 1.1], [3.5, -8.0, 0.9], [11.5, 6.2, 1.2], [-11.0, 8.2, 1.0]].forEach(([x, z, s]) => {
       const r = createRock(s);
       r.position.set(x, 0, z);
       this.scene.add(r);
     });
 
-    // 5. 红顶『红火大饭店』&『UPGRADE 升职小屋』& 小黄电驴！
-    const restaurant = createRestaurantBuilding();
-    restaurant.position.copy(POS.restaurant);
-    this.scene.add(restaurant);
+    // 饭店建筑（开局隐藏，刷完小盘子山踩圈解锁后从地面弹跳建起！）
+    this.restaurantMesh = createRestaurantBuilding();
+    this.restaurantMesh.position.copy(POS.restaurant);
+    this.restaurantMesh.visible = false;
+    this.scene.add(this.restaurantMesh);
 
+    // 饭店解锁前的工地锁牌
+    this.plotSignMesh = createRestaurantPlotSign();
+    this.plotSignMesh.position.set(POS.restaurant.x, 0, POS.restaurant.z + 0.6);
+    this.scene.add(this.plotSignMesh);
+
+    // UPGRADE 升职小屋 + 小电驴（开局即可用赚到的洗盘费升级工具！）
     const upgradeHouse = createUpgradeHouse();
     upgradeHouse.position.copy(POS.upgradeHouse);
     this.scene.add(upgradeHouse);
@@ -1531,45 +1620,51 @@ class DishwashTycoon3D {
     scooter.rotation.y = -0.8;
     this.scene.add(scooter);
 
-    // 6. 收餐脏盘台 & 干净餐具架 & 洗碗池
-    const dirtyCounter = createDirtyCounter();
-    dirtyCounter.position.copy(POS.dirtyCounter);
-    this.scene.add(dirtyCounter);
+    // 小盘子山地台（阶段 1 显示） & 饭店收餐台（饭店开业后替换显示！）
+    this.mountainBaseMesh = createDishMountainBase();
+    this.mountainBaseMesh.position.copy(POS.dirtyCounter);
+    this.scene.add(this.mountainBaseMesh);
 
+    this.dirtyCounterMesh = createDirtyCounter();
+    this.dirtyCounterMesh.position.copy(POS.dirtyCounter);
+    this.dirtyCounterMesh.visible = false;
+    this.scene.add(this.dirtyCounterMesh);
+
+    // 干净餐具交付架 & 洗碗池
     const cleanRack = createCleanRack();
     cleanRack.position.copy(POS.cleanRack);
     this.scene.add(cleanRack);
 
     this._rebuildWashStation();
 
-    // 7. 地面交互功能光圈
+    // 地面交互光圈
     this.zoneRings = {
-      dirty: this._addFloorZoneRing(POS.dirtyPickupPad.x, POS.dirtyPickupPad.z, 1.25, 0xef4444),
+      dirty: this._addFloorZoneRing(POS.dirtyPickupPad.x, POS.dirtyPickupPad.z, 1.3, 0xef4444),
       wash: this._addFloorZoneRing(POS.washPad.x, POS.washPad.z, 1.35, 0x38bdf8),
       clean: this._addFloorZoneRing(POS.cleanDropPad.x, POS.cleanDropPad.z, 1.25, 0x22c55e),
       cash: this._addFloorZoneRing(POS.cashZone.x, POS.cashZone.z, 1.15, 0x4ade80),
       upgrade: this._addFloorZoneRing(POS.upgradePad.x, POS.upgradePad.z, 1.15, 0xfacc15),
     };
+    this.zoneRings.cash.visible = false; // 饭店开业后才亮起收银区
 
-    // 8. 餐桌实例（基础 2 张立刻可用，扩建/VIP 解锁后弹起！）
+    // 餐桌全部先隐藏，等饭店开业 / 扩建时逐批弹起！
     BASE_TABLES.forEach((cfg) => {
       const tbl = createDiningTable(cfg.vip);
       tbl.position.set(cfg.x, 0, cfg.z);
-      const unlocked = cfg.group === 'base';
-      tbl.visible = unlocked;
+      tbl.visible = false;
       this.scene.add(tbl);
-      this.tables.push({ ...cfg, unlocked, mesh: tbl, occupant: null });
+      this.tables.push({ ...cfg, unlocked: false, mesh: tbl, occupant: null });
     });
 
-    // 9. 地面解锁圈（踩上去花钱建新设施！）
+    // 渐进式解锁圈（初始先全部隐藏，按阶段依次浮现！）
     UNLOCK_PADS.forEach((padDef) => {
       const mesh = createUnlockPad3D(padDef);
       mesh.position.set(padDef.x, 0, padDef.z);
+      mesh.visible = false;
       this.scene.add(mesh);
       this.unlockPads[padDef.id] = { def: padDef, mesh, payTimer: 0 };
     });
 
-    // 10. 3D 跳动红色指引箭头（跟截图一样一眼指路！）
     this.guideArrow = createGuideArrow();
     this.scene.add(this.guideArrow);
   }
@@ -1585,10 +1680,14 @@ class DishwashTycoon3D {
     return ring;
   }
 
+  _popInMesh(mesh) {
+    mesh.visible = true;
+    mesh.scale.setScalar(0.05);
+    this.popInAnimations.push({ mesh, t: 0 });
+  }
+
   _rebuildWashStation() {
-    if (this.washStationMesh) {
-      this.scene.remove(this.washStationMesh);
-    }
+    if (this.washStationMesh) this.scene.remove(this.washStationMesh);
     this.washStationMesh = createWashStation(Boolean(this.state.unlocks.double_sink));
     this.washStationMesh.position.copy(POS.washStation);
     if (this.washStationMesh.userData.toolsGroup) {
@@ -1612,106 +1711,145 @@ class DishwashTycoon3D {
 
   _updatePlayerAppearance() {
     const promo = this.getCurrentPromo();
-    if (this.player.userData.torsoMat) {
-      this.player.userData.torsoMat.color.setHex(promo.shirtColor);
-    }
-    if (this.player.userData.apronMesh) {
-      this.player.userData.apronMesh.material.color.setHex(promo.apronColor);
-    }
+    if (this.player.userData.torsoMat) this.player.userData.torsoMat.color.setHex(promo.shirtColor);
+    if (this.player.userData.apronMesh) this.player.userData.apronMesh.material.color.setHex(promo.apronColor);
     setCharacterHat(this.player, promo.hatType);
   }
 
   _applySavedUnlocks() {
     for (const [id, unlocked] of Object.entries(this.state.unlocks)) {
-      if (unlocked) {
-        this._activateUnlockVisuals(id, true);
-      }
+      if (unlocked) this._activateUnlockVisuals(id, true);
     }
   }
 
   _activateUnlockVisuals(id, silent = false) {
-    if (this.unlockPads[id]) {
-      this.unlockPads[id].mesh.visible = false;
-    }
+    if (this.unlockPads[id]) this.unlockPads[id].mesh.visible = false;
+
     if (id === 'double_sink') {
       this._rebuildWashStation();
+      if (!silent) this._popInMesh(this.washStationMesh);
+    } else if (id === 'restaurant') {
+      this.plotSignMesh.visible = false;
+      this.mountainBaseMesh.visible = false;
+      this.dirtyCounterMesh.visible = true;
+      this.zoneRings.cash.visible = true;
+      if (silent) {
+        this.restaurantMesh.visible = true;
+      } else {
+        this._popInMesh(this.restaurantMesh);
+      }
+      this.tables.forEach((t) => {
+        if (t.group === 'restaurant') {
+          t.unlocked = true;
+          if (silent) t.mesh.visible = true;
+          else this._popInMesh(t.mesh);
+        }
+      });
+      // 如果架子上干净盘不多，饭店开业赠送 6 件开业餐具启动营业！
+      while (this.cleanPile.length < 6) {
+        this._addCleanDishToRack(pickRandomDishType(2));
+      }
+      this._layoutDirtyPile();
+      this.customerSpawnTimer = 0.8;
     } else if (id === 'patio_tables' || id === 'vip_banquet') {
       this.tables.forEach((t) => {
         if (t.group === id) {
           t.unlocked = true;
-          t.mesh.visible = true;
+          if (silent) t.mesh.visible = true;
+          else this._popInMesh(t.mesh);
         }
       });
     } else if (id === 'helper_1') {
-      this._spawnHelper(0x0ea5e9, 0x0369a1, new THREE.Vector3(8.5, 0, 1.0));
+      this._spawnHelper(0x0ea5e9, new THREE.Vector3(8.5, 0, 1.0));
     } else if (id === 'helper_2') {
-      this._spawnHelper(0xec4899, 0xbe185d, new THREE.Vector3(2.5, 0, 6.0));
+      this._spawnHelper(0xec4899, new THREE.Vector3(2.5, 0, 6.0));
     } else if (id === 'auto_washer') {
       if (!this.autoWasherMesh) {
         this.autoWasherMesh = createAutoWasherMachine();
         this.autoWasherMesh.position.copy(POS.autoWasher);
         this.scene.add(this.autoWasherMesh);
+        if (!silent) this._popInMesh(this.autoWasherMesh);
         this.zoneRings.autoWasher = this._addFloorZoneRing(POS.autoWasherPad.x, POS.autoWasherPad.z, 1.25, 0xa855f7);
       }
     }
+
     if (!silent) {
       audio.playBuildUnlock();
       vibrate('heavy');
-      this._spawn3DBurst(this.playerPos.x, 1.2, this.playerPos.z, 0xfde047, 18);
+      this._spawn3DBurst(this.playerPos.x, 1.4, this.playerPos.z, 0xfde047, 20);
+    }
+    this._syncPadVisibility();
+  }
+
+  _syncPadVisibility() {
+    for (const [id, entry] of Object.entries(this.unlockPads)) {
+      if (this.state.unlocks[id]) {
+        entry.mesh.visible = false;
+      } else {
+        entry.mesh.visible = Boolean(entry.def.showWhen(this.state));
+      }
+    }
+    // 刷完小盘子山后，把“锁定牌”隐藏让出金色解锁圈！
+    if (this.plotSignMesh) {
+      this.plotSignMesh.visible = !this.state.mountainCleared && !this.state.unlocks.restaurant;
     }
   }
 
   _seedInitialDishes() {
-    // 开局直接放 4 件不同款 3D 脏餐具 + 5 件干净餐具，进场就能立刻开搬开洗！
-    ['plate', 'bowl', 'cup', 'chopsticks'].forEach((tid) => {
-      const def = DISH_TYPES.find((d) => d.id === tid);
-      this._addDirtyDishToCounter(def);
-    });
-    for (let i = 0; i < 5; i++) {
-      this._addCleanDishToRack(pickRandomDishType(1));
+    if (!this.state.mountainCleared) {
+      // 阶段 1：堆出一座实打实的 20 件 3D「小盘子山」（盘/碗/杯/筷混搭堆叠！）
+      const remain = Math.max(1, INITIAL_MOUNTAIN_COUNT - this.state.totalWashed);
+      const cycle = ['plate', 'bowl', 'cup', 'chopsticks'];
+      for (let i = 0; i < remain; i++) {
+        const def = DISH_TYPES.find((d) => d.id === cycle[i % cycle.length]);
+        this._addDirtyDishToCounter(def);
+      }
+      // 恢复已经洗过的干净架数量
+      for (let i = 0; i < Math.min(12, this.state.totalWashed); i++) {
+        this._addCleanDishToRack(pickRandomDishType(1));
+      }
+    } else if (this.state.unlocks.restaurant) {
+      // 已解锁饭店的续玩存档：放 3 件开场脏餐具 + 6 件干净餐具
+      for (let i = 0; i < 3; i++) this._addDirtyDishToCounter(pickRandomDishType(this.state.stageIndex + 1));
+      for (let i = 0; i < 6; i++) this._addCleanDishToRack(pickRandomDishType(2));
+    } else {
+      // 刚刷完小盘子山还没建饭店的续玩存档
+      for (let i = 0; i < 8; i++) this._addCleanDishToRack(pickRandomDishType(1));
     }
   }
 
-  /* ==================== 数值查询工具 ==================== */
+  /* ==================== 数值查询 ==================== */
   getCurrentPromo() {
     return PROMOTIONS.find((p) => p.level === this.state.promoLevel) || PROMOTIONS[0];
   }
-
   getNextPromo() {
     return PROMOTIONS.find((p) => p.level === this.state.promoLevel + 1) || null;
   }
-
   getCurrentMission() {
     return STAGE_MISSIONS[this.state.stageIndex] || null;
   }
-
   getCarryCapacity() {
     const def = SKILL_UPGRADES.find((s) => s.id === 'capacity');
     return def.values[Math.min(def.maxLevel, this.state.skills.capacity)];
   }
-
   getMoveSpeed() {
     const def = SKILL_UPGRADES.find((s) => s.id === 'speed');
     const base = def.values[Math.min(def.maxLevel, this.state.skills.speed)];
     return this.turboTimer > 0 ? base * 1.55 : base;
   }
-
   getWashSpeedMultiplier() {
     const toolLv = this.state.skills.tool;
-    const base = 1.0 + toolLv * 0.72;
+    const base = 1.05 + toolLv * 0.72;
     const doubleMult = this.state.unlocks.double_sink ? 1.85 : 1.0;
     const promoMult = 1 + (this.state.promoLevel - 1) * 0.18;
     const turboMult = this.turboTimer > 0 ? 2.0 : 1.0;
     return base * doubleMult * promoMult * turboMult;
   }
-
   getIncomeMultiplier() {
     const menuDef = SKILL_UPGRADES.find((s) => s.id === 'menu');
     const menuMult = menuDef.values[Math.min(menuDef.maxLevel, this.state.skills.menu)];
-    const promoMult = this.getCurrentPromo().incomeMult;
-    return menuMult * promoMult;
+    return menuMult * this.getCurrentPromo().incomeMult;
   }
-
   getMaxDirtyLimit() {
     let limit = 12;
     if (this.state.unlocks.patio_tables) limit += 5;
@@ -1719,7 +1857,7 @@ class DishwashTycoon3D {
     return limit;
   }
 
-  /* ==================== 餐具堆叠、钞票与 3D 视觉更新 ==================== */
+  /* ==================== 3D 小盘子山金字塔堆叠 & 饭店收餐台堆叠 ==================== */
   _addDirtyDishToCounter(dishDef) {
     const mesh = createDish3D(dishDef.id, true);
     this.scene.add(mesh);
@@ -1728,6 +1866,29 @@ class DishwashTycoon3D {
   }
 
   _layoutDirtyPile() {
+    if (!this.state.unlocks.restaurant) {
+      // 阶段 1：堆成一座 5 柱圆环金字塔形「3D 小盘子山」，视觉超高超爽！
+      const spots = [
+        [0, 0],
+        [-0.78, -0.45],
+        [0.78, -0.45],
+        [-0.72, 0.55],
+        [0.72, 0.55],
+      ];
+      const heights = [0, 0, 0, 0, 0];
+      this.dirtyPile.forEach((item, idx) => {
+        // 中间柱多叠高一点形成“小山峰”造型！
+        const spotIdx = idx % 5 === 0 ? 0 : (idx % 4) + 1;
+        const [ox, oz] = spots[spotIdx];
+        const y = 0.34 + heights[spotIdx];
+        item.mesh.position.set(POS.dirtyCounter.x + ox, y, POS.dirtyCounter.z + oz);
+        item.mesh.rotation.y = (idx * 1.1) % (Math.PI * 2);
+        heights[spotIdx] += item.mesh.userData.stackHeight || 0.16;
+      });
+      return;
+    }
+
+    // 阶段 2（饭店开业后）：整整齐齐堆在不锈钢收餐台上
     const cols = 3;
     const colHeights = [0, 0, 0];
     this.dirtyPile.forEach((item, idx) => {
@@ -1751,7 +1912,6 @@ class DishwashTycoon3D {
     const cols = 3;
     const colHeights = [0, 0, 0];
     this.cleanPile.forEach((item, idx) => {
-      // 最多直观显示 24 件在架子上，多余的叠加藏在顶层
       const visIdx = Math.min(idx, 23);
       const c = visIdx % cols;
       const ox = (c - 1) * 0.72;
@@ -1788,8 +1948,9 @@ class DishwashTycoon3D {
     this.cashBills.push({ amount, mesh });
   }
 
-  /* ==================== 顾客进店、吃饭、产脏餐具与营业影响！ ==================== */
+  /* ==================== 顾客进店与饭店营业（仅在解锁饭店后激活！） ==================== */
   _spawnCustomer() {
+    if (!this.state.unlocks.restaurant) return;
     const freeTables = this.tables.filter((t) => t.unlocked && !t.occupant);
     if (freeTables.length === 0) return;
 
@@ -1803,18 +1964,15 @@ class DishwashTycoon3D {
     mesh.position.set(-1.0 + (Math.random() - 0.5) * 3, 0, 12.2);
     this.scene.add(mesh);
 
-    const cust = {
-      mesh,
-      table,
-      state: 'walking_in', // 'walking_in' | 'eating' | 'angry_leave' | 'leaving'
-      timer: 0,
-      angryIcon: null,
-    };
+    const cust = { mesh, table, state: 'walking_in', timer: 0, angryIcon: null };
     table.occupant = cust;
     this.customers.push(cust);
   }
 
   _updateCustomers(dt) {
+    // 饭店还没解锁前，完全不刷顾客、不扣营业度，专心解压刷小盘子山！
+    if (!this.state.unlocks.restaurant) return;
+
     const unlockedCount = this.tables.filter((t) => t.unlocked).length;
     this.customerSpawnTimer -= dt;
     if (this.customerSpawnTimer <= 0) {
@@ -1825,16 +1983,15 @@ class DishwashTycoon3D {
     const dirtyFull = this.dirtyPile.length >= this.getMaxDirtyLimit();
     const noCleanDishes = this.cleanPile.length === 0;
 
-    // 实时计算饭店营业健康度！脏盘爆满或没干净盘都会迅速拉低营业状态！
     if (dirtyFull || noCleanDishes) {
-      this.businessHealth = Math.max(10, this.businessHealth - dt * 11);
+      this.businessHealth = Math.max(10, this.businessHealth - dt * 10);
       if (this.warnCooldown <= 0) {
         this.warnCooldown = 6.5;
         audio.playWarning();
         this._showToast(
           dirtyFull
-            ? '⚠️ 脏餐具台堆满啦！顾客生气离开，快去收盘子洗碗！'
-            : '⚠️ 干净餐具架空了！饭店没碗上菜，快把洗好的餐具上架！'
+            ? '⚠️ 脏餐具台堆满啦！顾客生气离开，快去收盘洗碗！'
+            : '⚠️ 干净餐具架空了！饭店缺碗上菜，快去上架！'
         );
       }
     } else {
@@ -1847,17 +2004,13 @@ class DishwashTycoon3D {
     for (let i = this.customers.length - 1; i >= 0; i--) {
       const c = this.customers[i];
       if (c.state === 'walking_in') {
-        const tx = c.table.x - 1.25;
-        const tz = c.table.z;
-        const arrived = this._moveCharToward(c.mesh, tx, tz, 4.4, dt);
+        const arrived = this._moveCharToward(c.mesh, c.table.x - 1.25, c.table.z, 4.4, dt);
         if (arrived) {
           c.mesh.rotation.y = Math.PI / 2;
-          // 坐下点菜：必须有干净餐具 且 脏餐具台没爆满！
           if (this.dirtyPile.length >= this.getMaxDirtyLimit() || this.cleanPile.length === 0) {
             c.state = 'angry_leave';
             c.timer = 1.2;
             c.table.occupant = null;
-            // 头顶冒出红色生气方块标记！
             const anger = new THREE.Mesh(
               new THREE.OctahedronGeometry(0.32, 0),
               new THREE.MeshBasicMaterial({ color: 0xef4444 })
@@ -1867,7 +2020,6 @@ class DishwashTycoon3D {
             c.angryIcon = anger;
             this._spawn3DBurst(c.mesh.position.x, 1.9, c.mesh.position.z, 0xef4444, 7);
           } else {
-            // 正常上菜吃饭！消耗 1 个干净餐具
             const usedClean = this.cleanPile.pop();
             if (usedClean) {
               this.scene.remove(usedClean.mesh);
@@ -1875,21 +2027,15 @@ class DishwashTycoon3D {
             }
             c.state = 'eating';
             c.timer = 2.8 + Math.random() * 1.4;
-            if (c.table.mesh.userData.foodMesh) {
-              c.table.mesh.userData.foodMesh.visible = true;
-            }
+            if (c.table.mesh.userData.foodMesh) c.table.mesh.userData.foodMesh.visible = true;
           }
         }
       } else if (c.state === 'eating') {
         c.timer -= dt;
-        // 吃饭点头可爱动效
         c.mesh.position.y = Math.abs(Math.sin(this.clock.elapsedTime * 7)) * 0.08;
         if (c.timer <= 0) {
           c.mesh.position.y = 0;
-          if (c.table.mesh.userData.foodMesh) {
-            c.table.mesh.userData.foodMesh.visible = false;
-          }
-          // 结账撒钞票 + 产出随机 1~2 件不同种类的脏餐具！
+          if (c.table.mesh.userData.foodMesh) c.table.mesh.userData.foodMesh.visible = false;
           const stageNum = this.state.stageIndex + 1;
           const dishCount = c.table.vip ? 2 : Math.random() < 0.45 ? 2 : 1;
           let mealValue = 0;
@@ -1904,7 +2050,6 @@ class DishwashTycoon3D {
           const cashPay = Math.max(4, Math.round(mealValue * this.getIncomeMultiplier() * healthFactor * (c.table.vip ? 1.6 : 1)));
           this._spawnCashAtZone(cashPay);
 
-          // VIP 宴会桌还有概率直接送钻石小费！
           if (c.table.vip && Math.random() < 0.45) {
             this.state.gems += 2;
             this._spawn3DBurst(c.table.x, 1.5, c.table.z, 0x38bdf8, 8);
@@ -1927,18 +2072,12 @@ class DishwashTycoon3D {
     }
   }
 
-  /* ==================== 雇佣的 3D 洗碗小工 AI ==================== */
-  _spawnHelper(shirt, capColor, pos) {
+  /* ==================== 雇佣的 3D 洗碗小工 ==================== */
+  _spawnHelper(shirt, pos) {
     const mesh = createCharacter3D({ shirt, pants: 0x1e293b, hair: 0x3e2723, apron: 0xffffff, hatType: 'cap' });
     mesh.position.copy(pos);
     this.scene.add(mesh);
-    this.helpers.push({
-      mesh,
-      state: 'to_dirty', // 'to_dirty' | 'to_wash' | 'washing' | 'to_clean'
-      carry: [],
-      timer: 0,
-      capacity: 4,
-    });
+    this.helpers.push({ mesh, state: 'to_dirty', carry: [], timer: 0, capacity: 4 });
   }
 
   _layoutHelperCarry(h) {
@@ -1977,7 +2116,6 @@ class DishwashTycoon3D {
         const arrived = this._moveCharToward(h.mesh, target.x, target.z, 5.2, dt);
         if (arrived) {
           if (this.state.unlocks.auto_washer) {
-            // 直接投入全自动洗碗机！
             h.carry.forEach((c) => this.autoWasherQueue.push(c.type));
             h.carry = [];
             this._layoutHelperCarry(h);
@@ -2013,7 +2151,6 @@ class DishwashTycoon3D {
     }
   }
 
-  /* ==================== 全自动洗碗机运转 ==================== */
   _updateAutoWasher(dt) {
     if (!this.state.unlocks.auto_washer || !this.autoWasherMesh) return;
     if (this.autoWasherMesh.userData.beacon) {
@@ -2030,7 +2167,7 @@ class DishwashTycoon3D {
     }
   }
 
-  /* ==================== 玩家跑动、搬运、洗碗、解锁圈互动 ==================== */
+  /* ==================== 玩家交互循环 ==================== */
   _updatePlayer(dt) {
     let mx = this.joyDx;
     let my = this.joyDy;
@@ -2060,7 +2197,7 @@ class DishwashTycoon3D {
     this.player.position.copy(this.playerPos);
     this.player.rotation.y = this.playerYaw;
 
-    // 1. 捡钞票（靠近收银钞票堆瞬间自动吸钱！）
+    // 1. 捡钞票
     if (this.cashBills.length > 0 && this.playerPos.distanceTo(POS.cashZone) < 2.2) {
       while (this.cashBills.length > 0) {
         const bill = this.cashBills.pop();
@@ -2072,11 +2209,11 @@ class DishwashTycoon3D {
       this._spawn3DBurst(this.playerPos.x, 1.5, this.playerPos.z, 0x4ade80, 10);
     }
 
-    // 2. 在收餐台搬脏餐具（前提：手里没拿干净餐具且未满载）
+    // 2. 在小盘子山 / 收餐台搬脏餐具
     const hasCleanInHand = this.playerCarry.some((c) => !c.dirty);
-    if (!hasCleanInHand && this.playerPos.distanceTo(POS.dirtyPickupPad) < 2.05) {
+    if (!hasCleanInHand && this.playerPos.distanceTo(POS.dirtyPickupPad) < 2.25) {
       this.pickupTimer += dt;
-      if (this.pickupTimer >= 0.14 && this.dirtyPile.length > 0 && this.playerCarry.length < this.getCarryCapacity()) {
+      if (this.pickupTimer >= 0.13 && this.dirtyPile.length > 0 && this.playerCarry.length < this.getCarryCapacity()) {
         this.pickupTimer = 0;
         const taken = this.dirtyPile.pop();
         this.scene.remove(taken.mesh);
@@ -2093,19 +2230,17 @@ class DishwashTycoon3D {
       this.pickupTimer = 0;
     }
 
-    // 3. 在洗碗池洗碗（徒手 / 双槽洗一双 / 抹布钢丝球 / 高压水枪！）
+    // 3. 在洗碗池洗净脏餐具
     const dirtyInHand = this.playerCarry.filter((c) => c.dirty);
-    this.atWashStation = dirtyInHand.length > 0 && this.playerPos.distanceTo(POS.washPad) < 2.25;
+    this.atWashStation = dirtyInHand.length > 0 && this.playerPos.distanceTo(POS.washPad) < 2.3;
     if (this.atWashStation) {
       const targetItem = dirtyInHand[0];
       this.washProgress += dt * this.getWashSpeedMultiplier();
-      // 持续喷泡泡粒子！
       if (Math.random() < 0.35) {
         this._spawn3DBurst(POS.washStation.x + (Math.random() - 0.5) * 1.4, 1.25, POS.washStation.z, 0x7dd3fc, 1);
       }
       if (this.washProgress >= targetItem.type.washTime) {
         this.washProgress = 0;
-        // 若已解锁双槽洗碗台或工具 Lv.1+，一次洗一双（2件）甚至更多！
         const batchCount = this.state.unlocks.double_sink ? (this.state.skills.tool >= 3 ? 3 : 2) : 1;
         const toClean = dirtyInHand.slice(0, batchCount);
         toClean.forEach((item) => {
@@ -2119,7 +2254,7 @@ class DishwashTycoon3D {
       this.washProgress = 0;
     }
 
-    // 4. 在全自动洗碗机前自动倾倒脏餐具
+    // 4. 在全自动洗碗机倾倒脏餐具
     if (this.state.unlocks.auto_washer && dirtyInHand.length > 0 && this.playerPos.distanceTo(POS.autoWasherPad) < 2.15) {
       const rest = [];
       this.playerCarry.forEach((c) => {
@@ -2132,18 +2267,20 @@ class DishwashTycoon3D {
       this._showToast('🤖 已投入全自动洗碗机，正在轰隆狂洗！');
     }
 
-    // 5. 在干净餐具架放下洗净餐具 → 立刻补充饭店供应 + 领洗碗工钱！
+    // 5. 在干净餐具架交付洗净餐具 → 换取洗碗工钱！
     const cleanInHand = this.playerCarry.filter((c) => !c.dirty);
-    if (cleanInHand.length > 0 && this.playerPos.distanceTo(POS.cleanDropPad) < 2.15) {
+    if (cleanInHand.length > 0 && this.playerPos.distanceTo(POS.cleanDropPad) < 2.25) {
       this.dropTimer += dt;
-      if (this.dropTimer >= 0.1) {
+      if (this.dropTimer >= 0.09) {
         this.dropTimer = 0;
         const idx = this.playerCarry.findIndex((c) => !c.dirty);
         if (idx !== -1) {
           const [placed] = this.playerCarry.splice(idx, 1);
           this._layoutPlayerCarry();
           this._addCleanDishToRack(placed.type);
-          const bonus = Math.max(2, Math.round(placed.type.value * 0.45 * this.getIncomeMultiplier()));
+          // 阶段 1（刷小盘子山）单件给丰厚工钱，让你轻松体验升级与存钱开饭店！
+          const basePay = this.state.unlocks.restaurant ? placed.type.value * 0.45 : placed.type.value * 0.65;
+          const bonus = Math.max(3, Math.round(basePay * this.getIncomeMultiplier()));
           this.state.cash += bonus;
           audio.playCash();
           this._spawn3DBurst(POS.cleanRack.x, 1.5, POS.cleanRack.z, 0x38bdf8, 5);
@@ -2153,7 +2290,7 @@ class DishwashTycoon3D {
       this.dropTimer = 0;
     }
 
-    // 6. 走到 UPGRADE 升级小屋门口自动弹出升职升级面板
+    // 6. 走到 UPGRADE 小屋门口自动弹出
     const atUpgrade = this.playerPos.distanceTo(POS.upgradePad) < 1.55;
     if (atUpgrade && !this.nearUpgradeLock && !this.modalOpen) {
       this.nearUpgradeLock = true;
@@ -2162,16 +2299,16 @@ class DishwashTycoon3D {
       this.nearUpgradeLock = false;
     }
 
-    // 7. 踩到地面解锁圈自动投入钞票建设新设施！
+    // 7. 踩到已显现的地面解锁圈花钱建新设施！
     for (const [id, entry] of Object.entries(this.unlockPads)) {
-      if (this.state.unlocks[id]) continue;
+      if (this.state.unlocks[id] || !entry.mesh.visible) continue;
       const dist = Math.hypot(this.playerPos.x - entry.def.x, this.playerPos.z - entry.def.z);
-      if (dist < 1.55) {
+      if (dist < 1.65) {
         const paid = this.state.padPaid[id] || 0;
         const left = entry.def.cost - paid;
         if (left > 0 && this.state.cash > 0) {
           entry.payTimer += dt;
-          if (entry.payTimer >= 0.06) {
+          if (entry.payTimer >= 0.055) {
             entry.payTimer = 0;
             const step = Math.min(left, this.state.cash, Math.max(1, Math.ceil(entry.def.cost / 14)));
             this.state.cash -= step;
@@ -2181,7 +2318,11 @@ class DishwashTycoon3D {
             if (this.state.padPaid[id] >= entry.def.cost) {
               this.state.unlocks[id] = true;
               this._activateUnlockVisuals(id, false);
-              this._showToast(`🎉 解锁成功：【${entry.def.name}】已投入运营！`);
+              if (id === 'restaurant') {
+                this._showToast('🎉 红火大饭店盛大开业！顾客陆续进店，别让脏盘堆满哦！');
+              } else {
+                this._showToast(`🎉 解锁成功：【${entry.def.name}】已投入运营！`);
+              }
               this._checkMissionProgress();
               this._saveState();
             }
@@ -2199,24 +2340,33 @@ class DishwashTycoon3D {
       vibrate('light');
     }
     this._spawn3DBurst(x, 1.35, z, 0xfde047, isPlayer ? 8 : 4);
-    // 每洗满 15 件额外奖励 1 颗钻石💎，让玩家养成循环不断档！
+
     if (this.state.totalWashed % 15 === 0) {
       this.state.gems += 2;
     }
+
+    // 检查是否刚刚刷完【小盘子山】！
+    if (!this.state.mountainCleared && this.state.totalWashed >= INITIAL_MOUNTAIN_COUNT) {
+      this.state.mountainCleared = true;
+      this._saveState();
+    }
+
+    this._syncPadVisibility();
     this._checkMissionProgress();
   }
 
-  /**
-   * 玩家点击【👏 狂拍速洗】或按空格键：瞬间加速洗净手里脏餐具！
-   */
   triggerManualWashBoost() {
     const dirtyInHand = this.playerCarry.filter((c) => c.dirty);
     if (dirtyInHand.length === 0) {
-      this._showToast('手里还没有脏餐具，快去红色【收餐台】搬一摞！');
+      this._showToast(
+        this.state.unlocks.restaurant
+          ? '手里还没拿脏餐具，快去【收餐台】搬一摞！'
+          : '先去【小盘子山】抱起脏盘子/碗/杯子！'
+      );
       return;
     }
     if (!this.atWashStation) {
-      this._showToast('站到蓝色【洗碗池】圈里再狂拍速洗哦！');
+      this._showToast('走到蓝色【洗碗池】圈里再狂拍速洗哦！');
       return;
     }
     this.washProgress += 0.48;
@@ -2225,7 +2375,6 @@ class DishwashTycoon3D {
     this._spawn3DBurst(POS.washStation.x, 1.35, POS.washStation.z, 0x38bdf8, 7);
   }
 
-  /* ==================== 阶段通关检测与发薪循环 ==================== */
   _checkMissionProgress() {
     const m = this.getCurrentMission();
     if (!m || this.pendingStageReward) return;
@@ -2240,55 +2389,60 @@ class DishwashTycoon3D {
   }
 
   _updateSalaryAndTurbo(dt) {
-    // 定期发放升职底薪（升职加薪的真实爽感！）
-    this.salaryTimer -= dt;
-    if (this.salaryTimer <= 0) {
-      this.salaryTimer = 14.0;
-      const promo = this.getCurrentPromo();
-      this.state.cash += promo.salary;
-      audio.playCash();
-      this._showToast(`💰 发工资啦！【${promo.title}】薪水 +💵${promo.salary}`);
-      this._spawn3DBurst(this.playerPos.x, 2.0, this.playerPos.z, 0xfacc15, 10);
+    // 饭店开业后（或晋升 Lv.2+ 后）定期发工资
+    if (this.state.unlocks.restaurant || this.state.promoLevel >= 2) {
+      this.salaryTimer -= dt;
+      if (this.salaryTimer <= 0) {
+        this.salaryTimer = 14.0;
+        const promo = this.getCurrentPromo();
+        this.state.cash += promo.salary;
+        audio.playCash();
+        this._showToast(`💰 发工资啦！【${promo.title}】底薪 +💵${promo.salary}`);
+        this._spawn3DBurst(this.playerPos.x, 2.0, this.playerPos.z, 0xfacc15, 10);
+      }
     }
-
     if (this.turboTimer > 0) this.turboTimer = Math.max(0, this.turboTimer - dt);
     if (this.turboCooldown > 0) this.turboCooldown = Math.max(0, this.turboCooldown - dt);
   }
 
-  /* ==================== 3D 红色指引箭头智能导航 ==================== */
+  /* ==================== 3D 跳动红色箭头智能指路 ==================== */
   _updateGuideArrow(time) {
     let targetPos = POS.dirtyPickupPad;
-    const mission = this.getCurrentMission();
-
     const hasDirty = this.playerCarry.some((c) => c.dirty);
     const hasClean = this.playerCarry.some((c) => !c.dirty);
 
-    if (mission?.reqUnlock && !this.state.unlocks[mission.reqUnlock]) {
-      const pad = UNLOCK_PADS.find((p) => p.id === mission.reqUnlock);
-      if (pad && this.state.cash >= pad.cost - (this.state.padPaid[pad.id] || 0)) {
-        targetPos = new THREE.Vector3(pad.x, 0, pad.z);
+    // 最高优先级：刷完小盘子山后，直接用红箭头指着【建红火大饭店】大解锁圈！
+    if (this.state.mountainCleared && !this.state.unlocks.restaurant) {
+      const restPad = UNLOCK_PADS.find((p) => p.id === 'restaurant');
+      if (this.state.cash >= restPad.cost - (this.state.padPaid.restaurant || 0)) {
+        targetPos = new THREE.Vector3(restPad.x, 0, restPad.z);
       } else if (hasClean) {
         targetPos = POS.cleanDropPad;
       } else if (hasDirty) {
-        targetPos = this.state.unlocks.auto_washer ? POS.autoWasherPad : POS.washPad;
-      } else if (this.cashBills.length >= 2) {
-        targetPos = POS.cashZone;
+        targetPos = POS.washPad;
       }
     } else if (hasClean) {
       targetPos = POS.cleanDropPad;
     } else if (hasDirty) {
       targetPos = this.state.unlocks.auto_washer ? POS.autoWasherPad : POS.washPad;
-    } else if (this.cashBills.length >= 3) {
+    } else if (this.cashBills.length >= 2) {
       targetPos = POS.cashZone;
     } else {
-      targetPos = POS.dirtyPickupPad;
+      // 如果当前任务要求解锁设施且钱够，指引去踩解锁圈！
+      const mission = this.getCurrentMission();
+      if (mission?.reqUnlock && !this.state.unlocks[mission.reqUnlock]) {
+        const pad = UNLOCK_PADS.find((p) => p.id === mission.reqUnlock);
+        if (pad && this.unlockPads[pad.id]?.mesh.visible && this.state.cash >= pad.cost - (this.state.padPaid[pad.id] || 0)) {
+          targetPos = new THREE.Vector3(pad.x, 0, pad.z);
+        }
+      }
     }
 
-    this.guideArrow.position.set(targetPos.x, 2.4 + Math.sin(time * 5.5) * 0.35, targetPos.z);
+    this.guideArrow.position.set(targetPos.x, 2.5 + Math.sin(time * 5.5) * 0.35, targetPos.z);
     this.guideArrow.rotation.y = time * 2.2;
   }
 
-  /* ==================== 角色走路与粒子辅助 ==================== */
+  /* ==================== 角色动画、建筑弹跳生长与粒子 ==================== */
   _moveCharToward(charMesh, tx, tz, speed, dt) {
     const dx = tx - charMesh.position.x;
     const dz = tz - charMesh.position.z;
@@ -2352,7 +2506,7 @@ class DishwashTycoon3D {
     }
   }
 
-  _updateParticles(dt) {
+  _updateParticlesAndPopIns(dt) {
     for (let i = this.fxParticles.length - 1; i >= 0; i--) {
       const p = this.fxParticles[i];
       p.mesh.position.x += p.vx * dt;
@@ -2360,16 +2514,27 @@ class DishwashTycoon3D {
       p.mesh.position.z += p.vz * dt;
       p.vy -= 9.5 * dt;
       p.life -= dt;
-      const s = Math.max(0.01, p.life / p.maxLife);
-      p.mesh.scale.setScalar(s);
+      p.mesh.scale.setScalar(Math.max(0.01, p.life / p.maxLife));
       if (p.life <= 0) {
         this.scene.remove(p.mesh);
         this.fxParticles.splice(i, 1);
       }
     }
+
+    for (let i = this.popInAnimations.length - 1; i >= 0; i--) {
+      const a = this.popInAnimations[i];
+      a.t += dt * 3.2;
+      if (a.t >= 1) {
+        a.mesh.scale.setScalar(1);
+        this.popInAnimations.splice(i, 1);
+      } else {
+        // 弹性过冲拔地而起效果！
+        const s = 1 + Math.sin(a.t * Math.PI) * 0.18 * (1 - a.t) - Math.pow(1 - a.t, 3);
+        a.mesh.scale.setScalar(Math.max(0.05, s));
+      }
+    }
   }
 
-  /* ==================== 主动画帧 ==================== */
   _animate() {
     requestAnimationFrame(() => this._animate());
     const dt = Math.min(0.05, this.clock.getDelta());
@@ -2380,30 +2545,28 @@ class DishwashTycoon3D {
     this._updateHelpers(dt);
     this._updateAutoWasher(dt);
     this._updateSalaryAndTurbo(dt);
-    this._updateParticles(dt);
+    this._updateParticlesAndPopIns(dt);
     this._updateGuideArrow(t);
 
-    // 地面光圈脉动呼吸
     Object.values(this.zoneRings).forEach((ring, i) => {
-      if (!ring) return;
+      if (!ring || !ring.visible) return;
       const s = 1 + Math.sin(t * 4 + i) * 0.05;
       ring.scale.set(s, s, 1);
     });
 
-    // 平滑斜俯视 3D 跟随镜头（拉宽视野，一屏纵览饭店、收餐台、洗碗池、绿树与红顶小屋！）
     const desiredCamX = this.playerPos.x * 0.65;
-    const desiredCamZ = this.playerPos.z * 0.65 + 18.6;
+    const desiredCamZ = this.playerPos.z * 0.65 + 18.4;
     this.camera.position.x += (desiredCamX - this.camera.position.x) * Math.min(1, dt * 5.5);
     this.camera.position.z += (desiredCamZ - this.camera.position.z) * Math.min(1, dt * 5.5);
-    this.camera.position.y = 21.8;
-    this.camera.lookAt(this.camera.position.x, 0.2, this.camera.position.z - 16.2);
+    this.camera.position.y = 21.5;
+    this.camera.lookAt(this.camera.position.x, 0.2, this.camera.position.z - 16.0);
 
     this.renderer.render(this.scene, this.camera);
 
     this.uiSyncTimer += dt;
     if (this.uiSyncTimer >= 0.14) {
       this.uiSyncTimer = 0;
-      this._refreshHUD(false);
+      this._refreshHUD();
     }
     this.saveTimer += dt;
     if (this.saveTimer >= 4.0) {
@@ -2420,7 +2583,7 @@ class DishwashTycoon3D {
     this.renderer.setSize(w, h);
   }
 
-  /* ==================== 虚拟摇杆与键盘绑定 ==================== */
+  /* ==================== 虚拟摇杆 & 键盘控制 ==================== */
   _bindControls() {
     const canvas = this.renderer.domElement;
     const joyBase = document.getElementById('joy-base');
@@ -2486,7 +2649,7 @@ class DishwashTycoon3D {
     });
   }
 
-  /* ==================== HUD、升职加薪弹窗与通关领奖 UI ==================== */
+  /* ==================== UI 与弹窗逻辑 ==================== */
   _bindUI() {
     document.getElementById('btn-mute').addEventListener('click', () => {
       const m = audio.toggleMute();
@@ -2530,13 +2693,18 @@ class DishwashTycoon3D {
       this.modalOpen = false;
       document.getElementById('modal-stage-clear').classList.add('hidden');
       audio.playCash();
+      this._syncPadVisibility();
       this._saveState();
-      this._refreshHUD(true);
-      this._showToast(`🎉 领取通关奖励 +💵${m.rewardCash} +💎${m.rewardGems}！`);
+      this._refreshHUD();
+      this._showToast(
+        m.stage === 1
+          ? '🏠 领奖成功！快跟着红箭头去左侧踩圈建起【红火大饭店】！'
+          : `🎉 领取通关奖励 +💵${m.rewardCash} +💎${m.rewardGems}！`
+      );
     });
 
     document.getElementById('btn-reset-save').addEventListener('click', () => {
-      if (confirm('确定要清空存档，从 Lv.1 学徒洗碗工重新开始吗？')) {
+      if (confirm('确定要清空存档，从【小盘子山】重新开始吗？')) {
         storageSet(SAVE_KEY, null);
         localStorage.removeItem(SAVE_KEY);
         location.reload();
@@ -2558,6 +2726,7 @@ class DishwashTycoon3D {
   _openStageClearModal(m) {
     this.modalOpen = true;
     document.getElementById('stage-clear-title').textContent = `🎉 ${m.name} 通关！`;
+    document.getElementById('stage-clear-sub').textContent = m.clearSub || '表现超棒，发放通关奖金！';
     document.getElementById('stage-clear-reward').textContent = `💵 +${m.rewardCash} 钞票    💎 +${m.rewardGems} 钻石`;
     document.getElementById('modal-stage-clear').classList.remove('hidden');
   }
@@ -2606,12 +2775,11 @@ class DishwashTycoon3D {
           if (sk.id === 'tool') this._rebuildWashStation();
           this._saveState();
           this._renderUpgradeModalBody();
-          this._refreshHUD(true);
+          this._refreshHUD();
         });
         body.appendChild(row);
       });
     } else {
-      // 升职加薪面板
       const cur = this.getCurrentPromo();
       const next = this.getNextPromo();
       const card = document.createElement('div');
@@ -2657,7 +2825,7 @@ class DishwashTycoon3D {
           this._spawn3DBurst(this.playerPos.x, 1.8, this.playerPos.z, 0xfacc15, 24);
           this._saveState();
           this._renderUpgradeModalBody();
-          this._refreshHUD(true);
+          this._refreshHUD();
           this._showToast(`👑 恭喜升职加薪！晋升为【${next.title}】！`);
         });
         body.appendChild(nextBox);
@@ -2677,24 +2845,33 @@ class DishwashTycoon3D {
     document.getElementById('hud-job').textContent = `Lv.${promo.level} ${promo.title}`;
     document.getElementById('hud-washed').textContent = `${this.state.totalWashed}`;
 
-    // 饭店营业状态条（直观展示“洗不完影响营业”！）
-    const dirtyCount = this.dirtyPile.length;
-    const maxDirty = this.getMaxDirtyLimit();
-    const cleanCount = this.cleanPile.length;
     const bizEl = document.getElementById('hud-biz');
-    const healthPct = Math.round(this.businessHealth);
-    if (dirtyCount >= maxDirty || cleanCount === 0) {
-      bizEl.className = 'biz-pill danger';
-      bizEl.textContent = `🚨 饭店受阻 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
-    } else if (dirtyCount >= maxDirty * 0.72 || cleanCount <= 2) {
-      bizEl.className = 'biz-pill warn';
-      bizEl.textContent = `⚠️ 餐具告急 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
+    if (!this.state.unlocks.restaurant) {
+      if (!this.state.mountainCleared) {
+        const leftMountain = Math.max(0, INITIAL_MOUNTAIN_COUNT - this.state.totalWashed);
+        bizEl.className = 'biz-pill warn';
+        bizEl.textContent = `⛰️ 小盘子山剩余：${leftMountain} 件（刷完解锁饭店！）`;
+      } else {
+        bizEl.className = 'biz-pill ok';
+        bizEl.textContent = '🏠 小山已刷光！快去左侧踩圈建【红火大饭店】！';
+      }
     } else {
-      bizEl.className = 'biz-pill ok';
-      bizEl.textContent = `🏪 红火营业 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
+      const dirtyCount = this.dirtyPile.length;
+      const maxDirty = this.getMaxDirtyLimit();
+      const cleanCount = this.cleanPile.length;
+      const healthPct = Math.round(this.businessHealth);
+      if (dirtyCount >= maxDirty || cleanCount === 0) {
+        bizEl.className = 'biz-pill danger';
+        bizEl.textContent = `🚨 饭店受阻 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
+      } else if (dirtyCount >= maxDirty * 0.72 || cleanCount <= 2) {
+        bizEl.className = 'biz-pill warn';
+        bizEl.textContent = `⚠️ 餐具告急 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
+      } else {
+        bizEl.className = 'biz-pill ok';
+        bizEl.textContent = `🏪 红火营业 ${healthPct}% | 脏:${dirtyCount}/${maxDirty} 净:${cleanCount}`;
+      }
     }
 
-    // 中部暗色任务指引横幅（对标截图！）
     const m = this.getCurrentMission();
     const missionEl = document.getElementById('hud-mission');
     if (m) {
@@ -2703,17 +2880,11 @@ class DishwashTycoon3D {
       missionEl.textContent = `🏆 全部 5 大主线已通关！当前已洗净 ${this.state.totalWashed} 件餐具，自由养成扩张帝国！`;
     }
 
-    // 加速按钮倒计时
     const turboEl = document.getElementById('turbo-label');
-    if (this.turboTimer > 0) {
-      turboEl.textContent = `${Math.ceil(this.turboTimer)}s`;
-    } else if (this.turboCooldown > 0) {
-      turboEl.textContent = `冷${Math.ceil(this.turboCooldown)}s`;
-    } else {
-      turboEl.textContent = '加速';
-    }
+    if (this.turboTimer > 0) turboEl.textContent = `${Math.ceil(this.turboTimer)}s`;
+    else if (this.turboCooldown > 0) turboEl.textContent = `冷${Math.ceil(this.turboCooldown)}s`;
+    else turboEl.textContent = '加速';
 
-    // 升职小红点提示
     const nextPromo = this.getNextPromo();
     const canPromo =
       nextPromo &&
@@ -2722,7 +2893,6 @@ class DishwashTycoon3D {
       this.state.gems >= nextPromo.costGems;
     document.getElementById('promo-dot').classList.toggle('hidden', !canPromo);
 
-    // 底部手持状态 & 拍洗加速按钮高亮
     const slapBtn = document.getElementById('btn-slap-wash');
     slapBtn.classList.toggle('active-glow', this.atWashStation);
     const dirtyHand = this.playerCarry.filter((c) => c.dirty).length;
@@ -2735,7 +2905,7 @@ class DishwashTycoon3D {
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(this._toastHandle);
-    this._toastHandle = setTimeout(() => el.classList.add('hidden'), 2600);
+    this._toastHandle = setTimeout(() => el.classList.add('hidden'), 2800);
   }
 }
 
