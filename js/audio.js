@@ -80,6 +80,22 @@ class TycoonAudio {
     this._tone({ freq: 720, endFreq: 1120, dur: 0.06, type: 'sine', gain: 0.05, delay: 0.015 });
   }
 
+  playHandScrub(mode = 'hand') {
+    const now = Date.now();
+    if (now - (this.lastScrubAt || 0) < 75) return;
+    this.lastScrubAt = now;
+    if (mode === 'steel') {
+      this._tone({ freq: 1850 + Math.random() * 450, endFreq: 1100, dur: 0.045, type: 'sawtooth', gain: 0.035 });
+    } else if (mode === 'hose') {
+      this._tone({ freq: 1100 + Math.random() * 300, endFreq: 1650, dur: 0.055, type: 'triangle', gain: 0.04 });
+    } else if (mode === 'sponge') {
+      this._tone({ freq: 520 + Math.random() * 180, endFreq: 860, dur: 0.048, type: 'sine', gain: 0.045 });
+    } else {
+      // 徒手搓瓷盘咯吱声
+      this._tone({ freq: 640 + Math.random() * 200, endFreq: 960, dur: 0.04, type: 'triangle', gain: 0.042 });
+    }
+  }
+
   playCash() {
     const now = Date.now();
     if (now - this.lastCash < 65) return;
