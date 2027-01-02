@@ -39,6 +39,7 @@ import {
 } from './models3d.js';
 import { audio } from './audio.js';
 import { vibrate, storageGet, storageSet } from './platform.js';
+import { HandScrubStation } from './scrubOverlay.js';
 
 const SAVE_KEY = 'dishwash_tycoon_3d_v2';
 
@@ -121,6 +122,7 @@ export class DishwashTycoon3D {
     this.washProgress = 0;
     this.washStreak = 0;
     this.atWashStation = false;
+    this.scrubDismissCooldown = 0;
     this.nearUpgradeLock = false;
     this.pickupTimer = 0;
     this.dropTimer = 0;
@@ -152,6 +154,7 @@ export class DishwashTycoon3D {
     this._syncPadVisibility();
     this._bindControls();
     this._bindUI();
+    this.scrubStation = new HandScrubStation(this);
     this._refreshHUD();
 
     const loaderEl = document.getElementById('loading-overlay');
@@ -926,25 +929,37 @@ export class DishwashTycoon3D {
       this.pickupTimer = 0;
     }
 
-    // 3. 在洗碗池洗净脏餐具
+    // 3. 在洗碗池：优先弹出【🖐️ 实时手搓洗碗特写台】亲手搓亮餐具！
     const dirtyInHand = this.playerCarry.filter((c) => c.dirty);
+    if (this.scrubDismissCooldown > 0) {
+      this.scrubDismissCooldown = Math.max(0, this.scrubDismissCooldown - dt);
+    }
     this.atWashStation = dirtyInHand.length > 0 && this.playerPos.distanceTo(POS.washPad) < 2.3;
     if (this.atWashStation) {
-      const targetItem = dirtyInHand[0];
-      this.washProgress += dt * this.getWashSpeedMultiplier();
-      if (Math.random() < 0.35) {
-        this._spawn3DBurst(POS.washStation.x + (Math.random() - 0.5) * 1.4, 1.25, POS.washStation.z, 0x7dd3fc, 1);
-      }
-      if (this.washProgress >= targetItem.type.washTime) {
-        this.washProgress = 0;
-        const batchCount = this.state.unlocks.double_sink ? (this.state.skills.tool >= 3 ? 3 : 2) : 1;
-        const toClean = dirtyInHand.slice(0, batchCount);
-        toClean.forEach((item) => {
-          item.dirty = false;
-          item.mesh = createDish3D(item.type.id, false);
-          this._onOneDishWashed(item.type, POS.washStation.x, POS.washStation.z, true);
-        });
-        this._layoutPlayerCarry();
+      // 站进洗碗池且未处于跳过冷却时，自动弹出亲手搓洗特写台（释放摇杆防卡住！）
+      if (!this.modalOpen && !this.scrubStation.active && this.scrubDismissCooldown <= 0) {
+        this.joyActive = false;
+        this.joyDx = 0;
+        this.joyDy = 0;
+        document.getElementById('joy-base')?.classList.add('hidden');
+        this.scrubStation.open();
+      } else if (!this.scrubStation.active) {
+        // 如果玩家手动关掉了特写，站着也能较慢自动冲洗不卡死
+        const targetItem = dirtyInHand[0];
+        this.washProgress += dt * this.getWashSpeedMultiplier() * 0.45;
+        if (Math.random() < 0.25) {
+          this._spawn3DBurst(POS.washStation.x + (Math.random() - 0.5) * 1.4, 1.25, POS.washStation.z, 0x7dd3fc, 1);
+        }
+        if (this.washProgress >= targetItem.type.washTime) {
+          this.washProgress = 0;
+          const batchCount = this.state.unlocks.double_sink ? 2 : 1;
+          dirtyInHand.slice(0, batchCount).forEach((item) => {
+            item.dirty = false;
+            item.mesh = createDish3D(item.type.id, false);
+            this._onOneDishWashed(item.type, POS.washStation.x, POS.washStation.z, true);
+          });
+          this._layoutPlayerCarry();
+        }
       }
     } else {
       this.washProgress = 0;
@@ -1051,6 +1066,18 @@ export class DishwashTycoon3D {
     this._checkMissionProgress();
   }
 
+  markCarriedDishCleanFromScrub(carryRef) {
+    if (!carryRef || !carryRef.dirty) return;
+    carryRef.dirty = false;
+    carryRef.mesh = createDish3D(carryRef.type.id, false);
+    this._layoutPlayerCarry();
+    // 亲手搓洗额外奖励精洗小费！
+    const tip = Math.max(2, Math.round(carryRef.type.value * 0.3 * this.getIncomeMultiplier()));
+    this.state.cash += tip;
+    this._onOneDishWashed(carryRef.type, POS.washStation.x, POS.washStation.z, true);
+    this._refreshHUD();
+  }
+
   triggerManualWashBoost() {
     const dirtyInHand = this.playerCarry.filter((c) => c.dirty);
     if (dirtyInHand.length === 0) {
@@ -1062,7 +1089,13 @@ export class DishwashTycoon3D {
       return;
     }
     if (!this.atWashStation) {
-      this._showToast('走到蓝色【洗碗池】圈里再狂拍速洗哦！');
+      this._showToast('走到蓝色【洗碗池】圈里就可以亲手搓洗啦！');
+      return;
+    }
+    // 立即打开亲手搓洗特写台（如果已打开则当作拍洗加速）
+    if (!this.scrubStation.active) {
+      this.scrubDismissCooldown = 0;
+      this.scrubStation.open();
       return;
     }
     this.washProgress += 0.48;
@@ -1243,6 +1276,9 @@ export class DishwashTycoon3D {
     this._updateSalaryAndTurbo(dt);
     this._updateParticlesAndPopIns(dt);
     this._updateGuideArrow(t);
+    if (this.scrubStation && this.scrubStation.active) {
+      this.scrubStation.updateAndRender(dt);
+    }
 
     Object.values(this.zoneRings).forEach((ring, i) => {
       if (!ring || !ring.visible) return;
@@ -1420,6 +1456,9 @@ export class DishwashTycoon3D {
   }
 
   _openStageClearModal(m) {
+    if (this.scrubStation && this.scrubStation.active) {
+      this.scrubStation.close(false);
+    }
     this.modalOpen = true;
     document.getElementById('stage-clear-title').textContent = `🎉 ${m.name} 通关！`;
     document.getElementById('stage-clear-sub').textContent = m.clearSub || '表现超棒，发放通关奖金！';
